@@ -27,31 +27,33 @@ const clip = (el, id, start, title) => YTR.then(Y => new Promise(ok => { const p
   events: { onReady() { p.mute(); p.getIframe().title = title; p.getIframe().tabIndex = -1; p.playVideo(); ok(p); }, onApiChange() { try { p.setOption('captions', 'track', {}); p.unloadModule('captions'); } catch (e) {} } } }); }));
 $$('.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.complete && !im.naturalWidth) im.remove(); });
 
-/* hero: a cut list. Each player is woken early behind the visible one, so YouTube's own bars are gone by the time we cut to it */
+/* hero: a cut list across famous games. A few players take turns: while one is on screen the others load the next shots
+   behind it and roll early, so YouTube's own bars are gone by the time we cut */
 let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
 {
-  const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-v]', box), LEAD = 5;
-  const SH = [[0, 32, 35.4], [1, 32, 35.4], [2, 26, 29.4], [0, 47, 50.4], [1, 42, 45.2], [2, 43, 46.4], [0, 15, 18], [1, 50, 53], [2, 12, 15.4]];
-  const pl = [null, null, null], want = [null, null, null], still = [0, 0, 0]; let n = -1, seen = true, fails = 0;
-  const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); };
-  const run = p => p && p.getPlayerState() === 1, good = k => { const [i, a, z] = SH[k], p = pl[i]; if (!run(p) || still[i] < 32) return false; const t = p.getCurrentTime(); return t >= a - .15 && t < z - .8; };
-  const wake = (k, wait) => { const [i, a] = SH[k], p = pl[i]; if (!p || want[i] === k) return; want[i] = k; still[i] = 0; p.seekTo(Math.max(0, a - wait), true); p.playVideo(); };
+  const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-k]', box), GS = 'LzSdDHq8Lr8', TFT = 'liNLLx874g4', LC = 'ZNR_pzTNAQk', MC = 'MmB9b5njVbA';
+  const SH = [[GS, 32], [TFT, 32], ['uHGShqcAHlQ', 49.5], [LC, 26], [MC, 32], ['wGQHQc_3ycE', 33.6], ['IhhjcB2ZjIM', 21.5], ['lMdsrZ1otlA', 13.8], [GS, 47], ['6XGeJwsUP9c', 18.6], [TFT, 42], ['ot7uXNQskhs', 46], [LC, 43], ['Bz8l935Bv0Y', 48.6], ['sc4_dXjkCl8', 38.6], [MC, 37]], LEN = 3.2;
+  const slots = [], bad = new Set(); let n = -1, cur = null, seen = true, hold = 0;
+  const top = el => [...sc, op].forEach(b => b.classList.toggle('top', b === el));
+  const nx = (k, d) => { let c = 0; for (let q = 0; q < SH.length * 2; q++) { k = (k + 1) % SH.length; if (!bad.has(SH[k][0]) && ++c === d) return k; } return 0; };
+  const run = s => s.p.getPlayerState() === 1, good = s => { if (s.k === null || !run(s) || s.still < 33) return false; const t = s.p.getCurrentTime() - SH[s.k][1]; return t > -1.6 && t < LEN - .7; };
+  const wake = (s, k, eta) => { s.k = k; s.still = 0; s.age = 0; const at = Math.max(0, SH[k][1] - Math.max(eta, 4.4) + 1.1); if (s.v === SH[k][0]) { s.p.seekTo(at, true); s.p.playVideo(); } else { s.v = SH[k][0]; s.p.loadVideoById({ videoId: s.v, startSeconds: at }); } };
+  const drop = s => { s.k = null; s.p.pauseVideo(); };
+  const cut = s => { const old = cur; cur = s; n = s.k; hold = 0; top(s.el); op.pause(); if (old && old !== s) drop(old); slots.forEach(q => { if (q !== s && q.k !== null && ![1, 2, 3].some(d => nx(n, d) === q.k)) drop(q); }); heroOn(); };
   const tick = () => {
-    if (!seen || document.hidden) return; sc.forEach((_, i) => { still[i] = run(pl[i]) ? still[i] + 1 : 0; });
-    if (n < 0) { /* our own clip is on: go to the first shot that is ready */
-      for (let i = 0; i < 3; i++) if (pl[i] && want[i] === null) wake(i, LEAD); for (let k = 0; k < 3; k++) if (good(k)) { n = k; want.fill(null); want[SH[k][0]] = k; top(sc[SH[k][0]]); heroOn(); op.pause(); return; }
-      for (let i = 0; i < 3; i++) if (pl[i] && want[i] !== null && run(pl[i]) && pl[i].getCurrentTime() > SH[want[i]][2]) want[i] = null; return; }
-    const [i, , z] = SH[n], p = pl[i], left = run(p) ? z - p.getCurrentTime() : 0; let acc = Math.max(0, left);
-    for (let d = 1; d < 3; d++) { const k = (n + d) % SH.length; if (acc <= LEAD) wake(k, Math.max(acc, 3.9)); acc += SH[k][2] - SH[k][1]; }
-    if (left <= 0) { let k = -1; for (let d = 1; d < 3; d++) if (good((n + d) % SH.length)) { k = (n + d) % SH.length; break; }
-      if (k >= 0) { n = k; fails = 0; top(sc[SH[k][0]]); want[i] = null; if (SH[k][0] !== i && p) p.pauseVideo(); op.pause(); }
-      else if (!run(p) || ++fails > 12) { /* nothing ready: never show a still, fall back to our clip */ fails = 0; n = -1; want.fill(null); op.play().catch(() => {}); top(op); } }
+    if (!seen || document.hidden || !slots.length) return;
+    for (const s of slots) { s.still = run(s) ? s.still + 1 : 0; if (s !== cur && s.k !== null) { s.age++; if (s.age > 130 || run(s) && s.p.getCurrentTime() > SH[s.k][1] + LEN) s.k = null; } }
+    const left = cur ? (run(cur) ? SH[n][1] + LEN - cur.p.getCurrentTime() : 0) : 0; let eta = Math.max(0, left);
+    for (let d = 1; d < slots.length + (cur ? 0 : 1); d++) { const k = nx(n, d); if (!slots.some(s => s.k === k)) { const f = slots.find(s => s !== cur && s.k === null); if (f) wake(f, k, cur ? eta : 4.4); } eta += LEN; }
+    if (left > 0) return;
+    for (let d = 1; d <= 3; d++) { const s = slots.find(q => q !== cur && q.k === nx(n, d)); if (s && good(s)) return cut(s); }
+    if (cur && ++hold > 30) { const s = cur; cur = null; drop(s); hold = 0; op.play().catch(() => {}); top(op); }
   };
   if (RM.matches) op.pause(); else {
-    op.play().catch(() => {}); sc.forEach((b, i) => clip($('.yt', b), b.dataset.v, Math.floor(SH[i][1] - LEAD), 'คลิปเกม ' + b.dataset.n).then(p => pl[i] = p).catch(() => {})); setInterval(tick, 100);
-    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) { want.fill(null); if (n < 0) op.play().catch(() => {}); else { n = -1; top(op); op.play().catch(() => {}); } } else { op.pause(); pl.forEach(q => q && q.pauseVideo()); } }, { threshold: .05 }).observe(box);
+    op.play().catch(() => {}); sc.slice(0, innerWidth > 860 ? 4 : 3).forEach((b, i) => clip($('.yt', b), SH[i][0], Math.floor(SH[i][1] - 4), 'คลิปเกมจากช่องทางการ').then(p => { const s = { p, el: b, k: null, v: SH[i][0], still: 0, age: 0 }; p.addEventListener('onError', () => { bad.add(s.v); s.k = null; s.v = ''; }); slots.push(s); }).catch(() => {})); setInterval(tick, 100);
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) { if (!cur || !run(cur)) { if (cur) cur.k = null; cur = null; top(op); op.play().catch(() => {}); } } else { op.pause(); slots.forEach(s => { s.k = null; s.p.pauseVideo(); }); cur = null; top(op); } }, { threshold: .05 }).observe(box);
   }
-  window.__reel = () => ({ n, top: box.querySelector('.top').dataset.n || 'opener' });
+  window.__reel = () => ({ n, on: cur ? SH[n][0] : 'opener', bad: [...bad] });
 }
 
 /* same foundation: three clips looping side by side */

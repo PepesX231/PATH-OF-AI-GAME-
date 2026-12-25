@@ -20,10 +20,9 @@ C=[('3 วัน','ไอเดีย','วาดเกมของตัวเ�
 cards=''.join(f'<li class="sp{" on" if i==0 else ""}"><span class="ph"><canvas data-m="{i}" role="img" aria-label="เกมในขั้น{t}"></canvas>{"<em>เล่นได้แล้ว!</em>" if i==5 else ""}</span><b class="no">{i+1}</b><h3>{t}</h3><p>{x}</p><small>{d if i==5 else "ใช้เวลา "+d}</small></li>' for i,(d,t,x) in enumerate(C))
 # official YouTube uploads only: (id, name). Nothing is copied into this repo, images and clips stream from YouTube
 Y='https://i.ytimg.com/vi/'
-R=[('LzSdDHq8Lr8','Golden Spatula'),('liNLLx874g4','TFT'),('ZNR_pzTNAQk','Limbus Company')]
-reel=''.join(f'<div class="sc" data-v="{v}" data-n="{n}"><div class="yt"></div></div>' for v,n in R)
+reel=''.join(f'<div class="sc" data-k="{k}"><div class="yt"></div></div>' for k in range(4))
 V=[('MUV5dqaumHE','Elden Ring'),('uHGShqcAHlQ','Zelda: Tears of the Kingdom'),('rTNfgIAi3pY','Ghost of Tsushima'),('6XGeJwsUP9c','Hollow Knight: Silksong'),('Dw_oH5oiUSE','Red Dead Redemption 2'),
-('-b2SV5fkQrk','Persona 5 Royal'),('wGQHQc_3ycE','Super Mario Odyssey'),('kXZoKdr-xeo','Lies of P'),('N-xHcvug3WI','GTA V'),('K0u_kAWLJOA','God of War'),
+('rzGoNlmLxDE','Persona 5 Royal'),('wGQHQc_3ycE','Super Mario Odyssey'),('kXZoKdr-xeo','Lies of P'),('N-xHcvug3WI','GTA V'),('K0u_kAWLJOA','God of War'),
 ('rXMX4YJ7Lks','Sekiro'),('jLuJbSjo7NA','Minecraft'),('wcLayGm_pM4','Oxygen Not Included'),('ot7uXNQskhs','Stardew Valley'),('Bz8l935Bv0Y','Hades'),
 ('lMdsrZ1otlA','Genshin Impact'),('IhhjcB2ZjIM','VALORANT'),('N5B-GlawugI','Cuphead'),('0YKjFoGxbec','Among Us'),('4uP2MyUL49s','Stray')]
 yt=lambda v,n,f,c='',x='':f'<button type="button" class="yb {c}" data-yt="{v}" data-n="{n}" aria-label="ดูคลิป {n}"{x}><img src="{Y}{v}/{f}.jpg" alt="" loading="lazy"></button>'
