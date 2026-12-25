@@ -42,27 +42,38 @@ const warm = (s, sec) => { for (let i = 0; i < sec * 60; i++) s.step(1 / 60); re
   $$('canvas[data-mode]', tr).forEach((cv, i) => { let s; const m = +cv.dataset.mode; new Stage(cv, { resize(st, a) { const W = wFor(a); if (!s || Math.abs(s.W - W) > 40) s = warm(new Sim({ W, seed: 21 + i * 7 }), m === 4 ? 40 : 7); }, step: d => s.step(d), draw: (c, st) => s.draw(c, m, st.h / 560) }); });
 }
 
-/* ---------- reel: official gameplay clips through one YouTube player ---------- */
+/* ---------- official clips, streamed from YouTube, muted ---------- */
+const YTR = new Promise((ok, no) => { window.onYouTubeIframeAPIReady = () => ok(YT); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); setTimeout(no, 12000); });
+const clip = (el, id, start, title) => YTR.then(Y => new Promise(ok => { const p = new Y.Player(el, { width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com', videoId: id, playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, start, origin: location.origin },
+  events: { onReady() { p.mute(); p.getIframe().title = title; p.getIframe().tabIndex = -1; p.playVideo(); ok(p); }, onApiChange() { try { p.setOption('captions', 'track', {}); p.unloadModule('captions'); } catch (e) {} } } }); }));
+$$('.sc img,.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.complete && !im.naturalWidth) im.remove(); });
+
+/* hero: three players stacked in one box. The next one starts early underneath, then a hard cut */
 {
-  const box = $('#reel'), sc = $$('.sc', box), tabs = $$('.gtabs button', box); let cur = 0, pl = null, ok = false, seen = true, t0 = 0, shown = false, blocked = false;
-  const D = sc.map(b => ({ videoId: b.dataset.v, startSeconds: +b.dataset.s, endSeconds: +b.dataset.e + 3 }));
-  const paint = () => { sc.forEach((b, i) => { const p = (i - cur + 4) % 3 - 1; b.dataset.p = p; b.classList.remove('off'); b.tabIndex = -1; }); tabs.forEach((b, i) => { b.setAttribute('aria-pressed', i === cur); b.firstElementChild.style.transform = ''; }); };
-  const go = i => { cur = (i + 3) % 3; shown = false; t0 = performance.now(); paint(); if (ok) { pl.loadVideoById(D[cur]); if (!seen) setTimeout(() => !seen && pl.pauseVideo(), 600); } };
-  const dead = () => { blocked = true; box.classList.add('dead'); };
-  const show = () => { shown = true; sc[cur].classList.add('off'); };
-  sc.forEach((b, i) => { const im = $('img', b); im.onerror = () => im.remove(); if (im.complete && !im.naturalWidth) im.remove(); b.onclick = () => { if (i !== cur) go(i); else if (blocked) open('https://www.youtube.com/watch?v=' + b.dataset.v, '_blank', 'noopener'); else if (ok) { pl.playVideo(); show(); } }; });
-  tabs.forEach((b, i) => b.onclick = () => go(i));
-  paint();
-  const start = () => {
-    pl = new YT.Player('yt', { width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com', videoId: D[0].videoId, playerVars: { autoplay: RM.matches ? 0 : 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, start: D[0].startSeconds, origin: location.origin },
-      events: { onReady() { ok = true; pl.getIframe().title = 'คลิปเกมจากช่องทางการ'; pl.mute(); t0 = performance.now(); if (cur) go(cur); else if (!RM.matches) pl.playVideo(); else show(); },
-        onApiChange() { try { pl.setOption('captions', 'track', {}); pl.unloadModule('captions'); } catch (e) {} }, onStateChange(e) { if (e.data === 0) go(cur + 1); }, onError() { go(cur + 1); } } });
-    setInterval(() => { if (!ok || !seen || document.hidden) return; const s = pl.getPlayerState(), t = pl.getCurrentTime(), a = D[cur].startSeconds, z = +sc[cur].dataset.e;
-      if (s === 1 && t >= a - 1) { if (!shown && t > a + .9) show(); tabs[cur].firstElementChild.style.transform = `scaleX(${clamp((t - a) / (z - a))})`; if (t >= z) go(cur + 1); }
-      else if (!shown && performance.now() - t0 > 5000 && s !== 3) show(); }, 200);
-    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (ok && !RM.matches) seen ? pl.playVideo() : pl.pauseVideo(); }, { threshold: .15 }).observe($('.stg', box));
+  const box = $('.stg'), sc = $$('.sc', box), PRE = 4.8, SH = [[0, 31.5, 37], [1, 32, 37.5], [2, 11, 16.5], [0, 46.5, 51], [1, 40, 46], [2, 25, 31]];
+  const pl = [null, null, null]; let n = 0, seen = true, armed = false, alive = false, late = 0, since = 0;
+  const front = i => sc.forEach((b, k) => b.classList.toggle('top', k === i));
+  const arm = k => { const [i, a] = SH[k]; if (pl[i]) { pl[i].seekTo(Math.max(0, a - PRE), true); pl[i].playVideo(); } };
+  const tick = () => {
+    if (!seen || document.hidden) return; const [i, a, z] = SH[n], p = pl[i]; if (!p) return; const t = p.getCurrentTime(), s = p.getPlayerState();
+    if (s === 1 && t >= a - .1 && t < z + 9) { if (!alive) { alive = true; } sc[i].classList.add('play'); }
+    else if (s !== 1 && s !== 3) { if (++since > 25) { since = 0; if (s === 2) p.playVideo(); else sc[i].classList.add('play'); } }
+    const k = (n + 1) % SH.length, [j, b] = SH[k], q = pl[j]; if (!q) { if (t >= z) p.seekTo(a, true); return; }
+    if (!armed && s === 1 && t >= z - PRE) { armed = true; late = 0; arm(k); }
+    if (armed && t >= z) { const ok = q.getPlayerState() === 1 && q.getCurrentTime() >= b - .5 && q.getCurrentTime() < b + 8; if (ok || ++late > 40) { if (ok) sc[j].classList.add('play'); front(j); p.pauseVideo(); n = k; armed = false; } }
   };
-  window.onYouTubeIframeAPIReady = start; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = dead; document.head.append(s); setTimeout(() => { if (!window.YT || !YT.Player) dead(); }, 9000);
+  const slides = () => { let k = 0; setInterval(() => { if (alive || document.hidden) return; k = (k + 1) % 3; front(k); }, 3500); };
+  if (RM.matches) { /* poster only */ } else {
+    clip($('.yt', sc[0]), sc[0].dataset.v, SH[0][1] - 3.5 | 0, 'คลิปเกม ' + sc[0].dataset.n).then(p => { pl[0] = p; setInterval(tick, 120); return [1, 2].map(i => clip($('.yt', sc[i]), sc[i].dataset.v, SH[i][1] - 3, 'คลิปเกม ' + sc[i].dataset.n).then(q => { q.pauseVideo(); pl[i] = q; })); }).catch(slides);
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; const p = pl[SH[n][0]]; if (seen) p && p.playVideo(); else { pl.forEach(q => q && q.pauseVideo()); armed = false; } }, { threshold: .1 }).observe(box);
+  }
+  window.__reel = () => ({ n, alive, st: pl.map(p => p && [p.getPlayerState(), +p.getCurrentTime().toFixed(1)]) });
+}
+
+/* same foundation: three clips looping side by side */
+{
+  const tv = $$('.tv'); let made = false, seen = false; const ps = [];
+  if (!RM.matches) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen && !made) { made = true; tv.forEach((b, i) => clip($('.yt', b), b.dataset.v, +b.dataset.s, 'คลิปเกม').then(p => { ps[i] = p; if (!seen) p.pauseVideo(); }).catch(() => {})); setInterval(() => { if (!seen || document.hidden) return; ps.forEach((p, i) => { const t = p.getCurrentTime(), a = +tv[i].dataset.s; if (p.getPlayerState() === 1 && t > a + 2.6) tv[i].classList.add('play'); if (t >= +tv[i].dataset.e) p.seekTo(a + 3, true); }); }, 250); } else ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: '250px' }).observe($('.tri'));
 }
 
 /* ---------- checkpoints: a map with the same battle drawn at six stages ---------- */
@@ -71,7 +82,7 @@ const warm = (s, sec) => { for (let i = 0; i < sec * 60; i++) s.step(1 / 60); re
   let sim = null, on = false, last = 0, acc = 0, fr = 0, pts = [], stop = [], len = 0, wide = true, vis = new Set(), kx = 1;
   const at = d => { d = clamp(d, 0, len); let i = 1; while (i < pts.length - 1 && pts[i][2] < d) i++; const a = pts[i - 1], b = pts[i], f = (d - a[2]) / (b[2] - a[2] || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
   const size = () => {
-    const r = map.getBoundingClientRect(), W = r.width, H = r.height; if (!W) return; const was = wide; wide = getComputedStyle($('.stops')).display === 'grid'; if (was !== wide) { sp.forEach(s => s.classList.remove('on')); pos = wide ? -60 : 0; tgt = 0; wait = 0; } const R = sp.map(s => ({ x: s.offsetLeft, y: s.offsetTop, w: s.offsetWidth, h: s.offsetHeight })), raw = [], ext = wide ? Math.ceil((innerWidth - W) / 2) + 24 : 0;
+    const r = map.getBoundingClientRect(), W = r.width, H = r.height; if (!W) return; const was = wide; wide = getComputedStyle($('.stops')).display === 'grid'; if (was !== wide) { mark(wide ? 0 : -1); pos = wide ? -60 : 0; tgt = 0; wait = 0; } const R = sp.map(s => ({ x: s.offsetLeft, y: s.offsetTop, w: s.offsetWidth, h: s.offsetHeight })), raw = [], ext = wide ? Math.ceil((innerWidth - W) / 2) + 24 : 0;
     if (wide) { const y0 = Math.max(R[0].y + R[0].h, R[2].y + R[2].h), y1 = R[1].y, m = (y0 + y1) / 2 + 10; for (let i = 0; i <= 90; i++) { const x = -ext + (W + ext * 2) * i / 90; raw.push([x, m + Math.sin(x / W * Math.PI * 6.5) * 13]); } }
     else for (let i = 0; i <= 120; i++) raw.push([31 + Math.sin(i / 120 * 24) * 5, H * i / 120]);
     len = 0; pts = raw.map((p, i) => { if (i) len += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); return [p[0], p[1], len]; });
@@ -81,7 +92,7 @@ const warm = (s, sec) => { for (let i = 0; i < sec * 60; i++) s.step(1 / 60); re
     if (wide) R.forEach((q, i) => { const x = q.x + q.w / 2, y = at(stop[i])[1]; shape(g, i % 2 ? [[x - 26, y + 20], [x + 26, y + 20], [x + 30, q.y + 20], [x - 30, q.y + 20]] : [[x - 30, q.y + q.h - 20], [x + 30, q.y + q.h - 20], [x + 26, y - 20], [x - 26, y - 20]], '#E2C38A', 60 + i, 5); });
     else R.forEach((q, i) => { const y = q.y + q.h / 2; shape(g, [[30, y - 15], [q.x + 14, y - 17], [q.x + 14, y + 17], [30, y + 15]], '#E2C38A', 60 + i, 5); });
     shape(g, [...up, ...dn], '#E2C38A', 31, 6); const q = rng(12); g.fillStyle = '#C9A668'; for (let i = 0; i < len / 9; i++) { const p = at(q() * len); g.fillRect(p[0] + (q() - .5) * hw * (wide ? .4 : 1.3), p[1] + (q() - .5) * hw * (wide ? 1.3 : .4), 3 + q() * 6, 2); }
-    if (wide) R.forEach((_, i) => { const p = at(stop[i]); g.fillStyle = '#FF6B00'; g.strokeStyle = '#F8F4EA'; g.lineWidth = 6; g.beginPath(); g.ellipse(p[0], p[1] + 8, 34, 15, 0, 0, 7); g.stroke(); g.fill(); g.fillStyle = '#1A1A1A'; g.font = `800 23px ${RTS.FONT}`; g.textAlign = 'center'; g.fillText(i + 1, p[0], p[1] + 16); });
+    if (wide) R.forEach((_, i) => { const p = at(stop[i]); g.fillStyle = '#B98F4E'; g.strokeStyle = '#F8F4EA'; g.lineWidth = 5; g.beginPath(); g.ellipse(p[0], p[1] + 8, 24, 11, 0, 0, 7); g.stroke(); g.fill(); });
     const c = cv[0].getBoundingClientRect(), w = Math.round(cv[0].offsetWidth * k), h = Math.round(cv[0].offsetHeight * k); cv.forEach(x => { if (x.width !== w || x.height !== h) { x.width = w; x.height = h; } }); kx = h / 560; if (sim) sim.W = Math.round(w / kx); walk(0); if (sim) cv.forEach((_, i) => draw(i));
   };
   const draw = i => sim.draw(cv[i].getContext('2d'), i, kx);
@@ -92,25 +103,25 @@ const warm = (s, sec) => { for (let i = 0; i < sec * 60; i++) s.step(1 / 60); re
   const walk = dt => {
     if (!len) return; ph += dt;
     if (wide) {
-      if (wait > 0) { wait -= dt; if (wait <= 0) { mark(-1); tgt++; if (tgt > 6) { tgt = 0; pos = -60; } } }
-      else { const goal = tgt > 5 ? len + 170 : stop[tgt], d = goal - pos, st = Math.min(Math.abs(d), 165 * dt); pos += Math.sign(d) * st; if (Math.abs(goal - pos) < .5) { if (tgt > 5) wait = .4; else { wait = 1.7; mark(tgt); } } }
+      if (wait > 0) { wait -= dt; if (wait <= 0) { tgt++; if (tgt > 6) { tgt = 0; pos = -60; } } }
+      else { const goal = tgt > 5 ? len + 170 : stop[tgt], d = goal - pos, st = Math.min(Math.abs(d), 165 * dt); pos += Math.sign(d) * st; if (Math.abs(goal - pos) < .5) { if (tgt > 5) wait = .4; else { wait = 2.6; mark(tgt); } } }
       const mv = wait <= 0; sq.forEach((im, k) => { const d = pos - (2 - k) * 74 + 40; const e = clamp(d, 0, len); put(im, e, d - e, mv, k); });
     } else {
-      pos = (pos + dt * 62) % len; let near = -1; sq.forEach((im, k) => { const d = (pos + len + k * len / 3) % len; put(im, d, 0, true, k); stop.forEach((s, i) => { if (Math.abs(s - d) < 70) near = near < 0 ? i : near; sp[i].classList.toggle('on', sq.some((_, q) => Math.abs((pos + len + q * len / 3) % len - s) < 90)); }); });
+      pos = (pos + dt * 62) % len; sq.forEach((im, k) => { const d = (pos + len + k * len / 3) % len; put(im, d, 0, true, k); });
     }
   };
-  sp.forEach((s, i) => s.addEventListener('click', () => { if (wide) { tgt = i; wait = 0; mark(-1); } }));
-  const loop = now => { if (!on) return; requestAnimationFrame(loop); if (document.hidden) return; const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now; if (RM.matches) return; acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 4) { sim.step(1 / 60); acc -= 1 / 60; } if (n >= 4) acc = 0; walk(dt); fr++; cv.forEach((c, i) => { if (vis.has(c) && i % 2 === fr % 2) draw(i); }); };
+  sp.forEach((s, i) => s.addEventListener('click', () => { if (wide) { tgt = i; wait = 0; mark(i); } }));
+  const loop = now => { if (!on) return; requestAnimationFrame(loop); if (document.hidden) return; const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now; if (RM.matches) return; acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 4) { sim.step(1 / 60); acc -= 1 / 60; } if (n >= 4) acc = 0; walk(dt); fr++; cv.forEach((c, i) => { if (wide ? sp[i].classList.contains('on') : vis.has(c) && i % 2 === fr % 2) draw(i); }); };
   const vo = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)), { rootMargin: '40px' }); cv.forEach(c => vo.observe(c));
   size(); new ResizeObserver(size).observe(map); Promise.all([ready, readyInk(), document.fonts ? document.fonts.ready : 0]).then(() => { size(); if (RM.matches) { sim = warm(new Sim({ W: Math.round(cv[0].width / kx), seed: 5 }), 24); size(); if (wide) { pos = stop[0]; walk(0); } } });
-  new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v && !on) { if (!sim) { sim = warm(new Sim({ W: Math.round(cv[0].width / kx), seed: 5 }), 24); size(); } on = true; last = 0; requestAnimationFrame(loop); } else if (!v) on = false; }, { rootMargin: '200px' }).observe(map);
+  new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v && !on) { if (!sim) { sim = warm(new Sim({ W: Math.round(cv[0].width / kx), seed: 5 }), 24); sim.mini = true; size(); } on = true; last = 0; requestAnimationFrame(loop); } else if (!v) on = false; }, { rootMargin: '200px' }).observe(map);
   window.__map = () => ({ pos, tgt, wide, len, stop });
 }
 
 /* ---------- why RTS: official trailers, tap to watch ---------- */
 {
   const dlg = $('#dlg'), dv = $('.dv', dlg);
-  $$('.yb').forEach(b => { const im = $('img', b); im.onerror = () => im.remove(); b.onclick = () => { const v = b.dataset.yt; $('#dlgt').textContent = b.dataset.n; $('#dlgl').href = 'https://www.youtube.com/watch?v=' + v; const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = b.dataset.n; dv.replaceChildren(f); dlg.showModal(); }; });
+  $$('.yb').forEach(b => { b.onclick = () => { const v = b.dataset.yt; $('#dlgt').textContent = b.dataset.n; $('#dlgl').href = 'https://www.youtube.com/watch?v=' + v; const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = b.dataset.n; dv.replaceChildren(f); dlg.showModal(); }; });
   dlg.addEventListener('close', () => dv.replaceChildren()); $('#dlgx').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   const c = $('.cov'); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { c.classList.add('in'); setTimeout(() => c.classList.add('set'), 1300); o.disconnect(); } }, { threshold: .25 }).observe(c);
 }

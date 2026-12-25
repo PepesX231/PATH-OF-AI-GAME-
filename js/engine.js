@@ -183,8 +183,8 @@ class Sim {
       ctx.textAlign = 'center'; for (const n of this.nums) { const p = (t - n.t) / .8, z = p < .15 ? 1.5 - p * 3 : 1; ctx.font = `800 ${18 * z}px ${FONT}`; ctx.globalAlpha = 1 - p * p; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1A1A1A'; ctx.strokeText(n.v, n.x, n.y - p * 26); ctx.fillStyle = n.side ? '#FFE27A' : '#FF9C8A'; ctx.fillText(n.v, n.x, n.y - p * 26); } ctx.globalAlpha = 1; ctx.textAlign = 'left';
       this.bar(ctx, this.base[0], '#FF8A2B'); this.bar(ctx, this.base[1], '#A566E0');
     }
-    if (mode === 0) this.plan(ctx);
-    if (mode === 4) this.notes(ctx);
+    if (!this.mini && mode === 0) this.plan(ctx);
+    if (!this.mini && mode === 4) this.notes(ctx);
     if (this.box) { const b = this.box; ctx.fillStyle = '#FF6B0026'; ctx.strokeStyle = '#FFF'; ctx.lineWidth = 4; ctx.beginPath(); ctx.rect(b[0], b[1], b[2] - b[0], b[3] - b[1]); ctx.fill(); ctx.stroke(); ctx.strokeStyle = '#FF6B00'; ctx.lineWidth = 2; ctx.setLineDash([10, 7]); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();
   }
