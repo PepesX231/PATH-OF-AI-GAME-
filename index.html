@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path of AI Game Web | สร้างเกมเป็นใน 2 สัปดาห์ | Hamster Hub</title>
+<meta name="claude:search" content="หน้าเว็บคอร์สทำเกมวางแผนการรบ (RTS) บนเว็บใน 2 สัปดาห์ เปิดมาเจอเกมกระดาษที่เล่นได้จริง หนูแฮมสเตอร์สู้ปีศาจสีม่วงบนแผ่นรองตัด เลื่อนลงเห็นเกมเดียวกันโตจากรูปวาดดินสอจนเสร็จ มีผลงานเกมของนักเรียนและปุ่มสมัคร Landing page for a two-week game making course with a playable paper RTS.">
+<meta name="description" content="คอร์สทำเกมวางแผนการรบ (RTS) บนเว็บ ใน 2 สัปดาห์ เรียนผ่าน Discord 28 ธ.ค. – 8 ม.ค. เริ่มจาก 0 ไม่ต้องมีพื้นฐาน 490 บาท">
+<meta name="theme-color" content="#EDE6D9">
+<link rel="canonical" href="https://pepesx231.github.io/PATH-OF-AI-GAME-/">
+<link rel="icon" href="img/hamsterhub-logo.png">
+<meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:site_name" content="Hamster Hub">
+<meta property="og:title" content="สร้างเกมเป็นใน 2 สัปดาห์ | Path of AI Game Web">
+<meta property="og:description" content="เรียนผ่าน Discord 28 ธ.ค. – 8 ม.ค. เริ่มจาก 0 ไม่ต้องมีพื้นฐาน 490 บาท">
+<meta property="og:image" content="https://pepesx231.github.io/PATH-OF-AI-GAME-/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@400;500;600;700;800&family=Sriracha&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<header class="topbar">
+  <a class="brand" href="#hero"><img src="img/hamsterhub-logo.png" alt="" width="30" height="30">Hamster Hub</a>
+  <nav aria-label="ส่วนต่าง ๆ ของหน้า"><a href="#highlight">ไฮไลต์</a><a href="#check">เช็กพอยต์</a><a href="#why">ทำไมต้อง RTS</a><a href="#wall">ผลงาน</a></nav>
+  <a class="btn away" id="topCta" href="https://page.line.me/jkm4247u?openQrModal=true" target="_blank" rel="noopener">สมัคร 490 บาท</a>
+</header>
+<main id="main">
+
+<section id="hero" class="paper">
+  <div class="htx">
+    <p class="kick">Path of AI Game Web</p>
+    <h1><span class="w">สร้างเกมเป็น</span> <span class="w hot">ใน 2 สัปดาห์</span></h1>
+    <p class="sub">ต่อยอดสู่มหาลัย TOP</p>
+  </div>
+  <div class="mat" id="mat">
+    <canvas id="game" role="img" aria-label="เกมวางแผนการรบที่เล่นได้ หนูแฮมสเตอร์กระดาษสู้กับปีศาจสีม่วง"></canvas>
+    <p id="hint"><span class="pc">เกมนี้เล่นได้จริง! ลากคลุมหนู แล้วคลิกสั่งให้ไปตี</span><span class="mb">เกมนี้เล่นได้จริง! แตะเพื่อสั่งหนูไปตี</span></p>
+    <div id="hud">
+      <p class="cn"><img src="img/s/coins.webp" alt="เหรียญ" width="34" height="26"><b id="coins">60</b></p>
+      <button type="button" data-buy="knight"><img src="img/s/knight.webp" alt=""><b>อัศวิน</b><i>30</i></button>
+      <button type="button" data-buy="archer"><img src="img/s/archer.webp" alt=""><b>นักธนู</b><i>40</i></button>
+      <button type="button" data-buy="heavy"><img src="img/s/heavy.webp" alt=""><b>ค้อนยักษ์</b><i>90</i></button>
+    </div>
+    <div id="gmsg" role="status" hidden><p id="gtitle"></p><p id="gtext"></p><div><a class="btn" href="https://page.line.me/jkm4247u?openQrModal=true" target="_blank" rel="noopener">สมัครเรียน</a><button class="btn ink" id="again" type="button">เล่นอีกรอบ</button></div></div>
+  </div>
+  <dl class="facts">
+    <div><dt>เรียนที่</dt><dd>Discord</dd></div>
+    <div><dt>เรียนวันที่</dt><dd>28 ธ.ค. – 8 ม.ค.</dd></div>
+    <div class="go"><a class="btn big" href="https://page.line.me/jkm4247u?openQrModal=true" target="_blank" rel="noopener"><span>สมัครเลย</span><s>990</s><b>490 บาท</b></a></div>
+    <div><dt>เริ่มจาก 0</dt><dd>ไม่ต้องมีพื้นฐาน</dd></div>
+    <div><dt>ทำเป็น</dt><dd>เกมบนเว็บ</dd></div>
+  </dl>
+</section>
+
+<section id="highlight" class="dark seam">
+  <h2 class="rv"><span>ไฮไลต์ที่น้องจะได้ลงมือทำ</span></h2>
+  <ul id="hltrack">
+    <li class="hs"><div class="ht"><h3><span>แกะเกมที่ชอบ</span> <span>ว่าสนุกเพราะอะไร</span></h3><p>เล่นเกมวางแผนกับเพื่อน แล้วช่วยกันหาว่าอะไรทำให้อยากเล่นต่อ</p></div>
+      <figure><video data-src="img/v/nonex.mp4" poster="img/v/nonex.webp" muted loop playsinline preload="none"></video>
+      <svg class="pen" viewBox="0 0 640 360" aria-hidden="true"><path pathLength="1" d="M400 214 C 404 160, 500 146, 556 184 C 604 220, 566 288, 484 290 C 416 292, 380 246, 420 184"/><path pathLength="1" d="M498 92 C 500 112, 498 130, 492 148 M476 130 L 491 151 L 508 133"/></svg><span class="pn">สะพานแคบ ต้องแย่งกัน!</span>
+      <figcaption>PROJECT NONE X เกม RTS ของ Papie, โกเท็น, Jin, เฟิส</figcaption></figure></li>
+    <li class="hs"><div class="ht"><h3>สร้างหัวใจของเกมก่อน</h3><p>ทำ Core Mechanic คือระบบหลักที่ทำให้เกมสนุก ตั้งแต่ตัวละครยังเป็นแค่วงกลม</p></div><figure><canvas data-mode="1" role="img" aria-label="ตัวละครวงกลมหาเป้าและต่อสู้กัน"></canvas><figcaption>เกมเดียวกับด้านบน ตอนยังไม่ใส่ภาพ</figcaption></figure></li>
+    <li class="hs"><div class="ht"><h3>ทำให้เล่นได้จริง</h3><p>จบแล้วมีเกมที่เปิดให้เพื่อนเล่นได้ ไม่ใช่แค่ไอเดียในกระดาษ</p></div><figure><video data-src="img/v/drown.mp4" poster="img/v/drown.webp" muted loop playsinline preload="none"></video><figcaption>5 Mins Till We Drown ผลงานน้องใน Hamster Hub</figcaption></figure></li>
+    <li class="hs"><div class="ht"><h3><span>ภาพในเกม</span> <span>ต้อง No AI slop</span></h3><p>ใช้ AI เป็นเครื่องมือ แล้วเก็บรายละเอียดเอง ให้ภาพมีสไตล์ของน้อง</p></div><figure><video data-src="img/v/story.mp4" poster="img/v/story.webp" muted loop playsinline preload="none"></video><figcaption>Stories Unfold เกมโลกกระดาษของ เป๊ป และทรอย</figcaption></figure></li>
+    <li class="hs"><div class="ht"><h3>ปรับเกมจากคนเล่นจริง</h3><p>ดูว่าคนเล่นตายตรงไหน ไม่เดินไปตรงไหน แล้วแก้ให้สนุกขึ้น</p></div><figure><canvas data-mode="4" role="img" aria-label="แผนที่ความร้อนบอกจุดที่คนเล่นตายบ่อย"></canvas><figcaption>จุดสีแดงคือที่ที่ตัวละครตายบ่อย</figcaption></figure></li>
+  </ul>
+  <div class="ctl"><div id="hldots"></div><button id="hlplay" type="button" aria-label="หยุดเล่นอัตโนมัติ"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pz" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="py" d="M6 4l10 6-10 6z"/></svg></button></div>
+</section>
+
+<section id="check" class="paper seam">
+  <div class="pinned">
+    <h2>จากรูปวาด จนเป็นเกมที่เล่นได้</h2>
+    <div class="board"><canvas id="evo" role="img" aria-label="เกมเดียวกันค่อย ๆ เปลี่ยนจากรูปวาดดินสอเป็นเกมที่เสร็จแล้ว"></canvas><p id="evoend"><b>เกมของน้อง</b><span>พร้อมให้เพื่อนเล่น</span></p></div>
+    <div class="cards"><article class="ck on"><p class="dy">3 วัน</p><h3>ไอเดีย</h3><ul><li>ลองเล่นเกม RTS แล้ววิเคราะห์กับเพื่อน</li><li>ออกแบบเกมของตัวเอง</li><li>วาดสตอรี่บอร์ด แล้วนำเสนอ</li></ul></article><article class="ck"><p class="dy">2 วัน</p><h3>ลองระบบ</h3><ul><li>สอนตัวละครให้รู้ว่าควรทำอะไรตอนไหน</li><li>ทำระบบหลักให้เห็นว่าเกมเล่นยังไง</li></ul></article><article class="ck"><p class="dy">2 วัน</p><h3>สร้างฉาก</h3><ul><li>เอาระบบมาเล่นในฉากเล็ก ๆ ดูว่าสนุกไหม</li><li>ทำด่านจริง</li></ul></article><article class="ck"><p class="dy">3 วัน</p><h3>เก็บรายละเอียด</h3><ul><li>ใส่เอฟเฟกต์ให้รู้สึกว่าตีโดน</li><li>ทำปุ่ม หลอดเลือด และหน้าจอในเกม</li></ul></article><article class="ck"><p class="dy">2 วัน</p><h3>ให้คนอื่นลองเล่น</h3><ul><li>คนเล่นรู้ไหมว่าต้องทำอะไร</li><li>เล่นแล้วสนุกไหม ติดตรงไหน แล้วกลับไปแก้</li></ul></article><article class="ck"><p class="dy">วันสุดท้าย</p><h3>ส่งเกม</h3><ul><li>ส่งงานให้คนสอน</li><li>นำเสนอเกมของตัวเอง</li></ul></article></div>
+    <ol class="trek" aria-label="เช็กพอยต์"><li class="ln" aria-hidden="true"><i id="trekline"></i></li><li style="left:0%"><button class="pin" type="button"><i></i><span>ไอเดีย</span></button></li><li style="left:20%"><button class="pin" type="button"><i></i><span>ลองระบบ</span></button></li><li style="left:40%"><button class="pin" type="button"><i></i><span>สร้างฉาก</span></button></li><li style="left:60%"><button class="pin" type="button"><i></i><span>เก็บรายละเอียด</span></button></li><li style="left:80%"><button class="pin" type="button"><i></i><span>ให้คนอื่นลองเล่น</span></button></li><li style="left:100%"><button class="pin" type="button"><i></i><span>ส่งเกม</span></button></li><li id="trek" aria-hidden="true"><img src="img/s/knight.webp" alt=""></li></ol>
+  </div>
+</section>
+
+<section id="why" class="dark seam">
+  <div class="wrap">
+    <h2 class="rv"><span>ทำไมต้อง RTS</span></h2>
+    <p class="lead">RTS คือเกมวางแผนการรบแบบสด ๆ <b>เกมดังหลายเกมมีรากฐานเดียวกัน</b> ทำเป็นหนึ่งเกม ก็ต่อยอดไปเกมที่ชอบได้</p>
+    <div class="sysg">
+      <div class="sys" role="tablist" aria-label="ระบบในเกม RTS"><button class="sy" role="tab" type="button" aria-controls="syspanel" aria-selected="true"><b>ตัวละครสู้เอง</b><span>หาเป้า เดินเข้าไป แล้วโจมตี</span></button><button class="sy" role="tab" type="button" aria-controls="syspanel" aria-selected="false"><b>หาทางเดินเอง</b><span>มีกำแพงขวาง ก็เดินอ้อมได้</span></button><button class="sy" role="tab" type="button" aria-controls="syspanel" aria-selected="false"><b>เก็บของมาสร้าง</b><span>แบ่งงานกันเก็บ แล้วเอาไปสร้างป้อม</span></button><button class="sy" role="tab" type="button" aria-controls="syspanel" aria-selected="false"><b>วางแผนก่อนสู้</b><span>เลือกว่าใครตีใคร แล้วดูผล</span></button></div>
+      <div class="sysr" id="syspanel" role="tabpanel"><canvas id="sys" role="img" aria-label="ตัวอย่างระบบในเกมที่กดเล่นได้"></canvas><p class="scap pop"><span id="syscap"></span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="wall" class="paper seam">
+  <p class="over">คอร์สจบ แต่น้องไม่จบ</p>
+  <h2 class="rv"><span>ต่อยอดเป็นเกมของน้อง</span></h2>
+  <p class="hand">ผลงานเพื่อน ๆ พี่ ๆ น้อง ๆ ใน Hamster Hub ทำได้ทุกแนวเกม<svg viewBox="0 0 70 60" aria-hidden="true"><path d="M60 6 C 58 34, 40 46, 12 48 M26 36 L 10 49 L 28 57"/></svg></p>
+  <ul class="row"><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#beyond-the-board-c130dfbd" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/btb.mp4" poster="img/v/btb.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">แอ็กชันวางแผน ธีมหมากรุก</span><b>Beyond The Board</b><small>C</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#command-select-c13071ea" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/cs.mp4" poster="img/v/cs.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">ยิงมุมมองบุคคลที่หนึ่ง</span><b>Command Select</b><small>เจ, พีพี</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#last-sound-c1309dfb" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/ls.mp4" poster="img/v/ls.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">เอาตัวรอดจากฝูงศัตรู</span><b>Last Sound</b><small>โจม, Tin</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/p/projectnonex-4f0340d6" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/nonex.mp4" poster="img/v/nonex.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">วางแผนการรบ (RTS)</span><b>PROJECT NONE X</b><small>Papie, โกเท็น, Jin, เฟิส</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#nervyra-lost-in-memories-c130ccf1" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/nerv.mp4" poster="img/v/nerv.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">เกมเนื้อเรื่อง</span><b>NERVYRA</b><small>นานา, พลอย, ยูริ</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/p/re-slash-4f033c19" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/slash.mp4" poster="img/v/slash.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">แอ็กชันฟันดาบ</span><b>RE//SLASH</b><small>Dinsow, Phoom, Pete, ซี</small></a></li></ul>
+  <ul class="row"><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#ratrunner-c130a0dc" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/rat.mp4" poster="img/v/rat.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">เกมเนื้อเรื่อง</span><b>RATRUNNER</b><small>Ken, Muftee, อันดา, Zaid</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#roomrun-c130b87e" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/room.mp4" poster="img/v/room.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">วิ่งจริง ตัวละครวิ่งตาม</span><b>RoomRun</b><small>ป้อง, thun, เอ้</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#save-the-real-world-c130c8ab" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/save.mp4" poster="img/v/save.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">เกมบนเว็บ</span><b>Save The (real)World</b><small>Pun, กร, อัด, ปลื้ม</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/p/stories-unfold-98757599" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/story.mp4" poster="img/v/story.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">ไขปริศนาในโลกกระดาษ</span><b>Stories Unfold</b><small>เป๊ป, ทรอย</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#cati-c130cc15" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/cati.mp4" poster="img/v/cati.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">สัตว์เลี้ยงบนหน้าจอมือถือ</span><b>Cati</b><small>ดุล, โอม, เดียร์</small></a></li><li><a class="tl" href="https://www.hamsterhub.co/nest/project/#frostbite-frontline-f69ee9c7" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/frost.mp4" poster="img/v/frost.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">สงครามหิมะบน Roblox</span><b>Frostbite Frontline</b><small>กุนซือ, น้ำมนต์</small></a></li></ul>
+</section>
+
+<section id="ready">
+  <div class="rin">
+    <h2>Ready?</h2>
+    <div class="tkt">
+      <p class="pr"><s>990</s> <b>490</b> บาท</p>
+      <p class="pd">เรียนผ่าน Discord วันที่ 28 ธ.ค. – 8 ม.ค.<br>เริ่มจาก 0 ไม่ต้องมีพื้นฐาน</p>
+      <a class="btn big" href="https://page.line.me/jkm4247u?openQrModal=true" target="_blank" rel="noopener"><span>สมัครเลย</span></a>
+      <small>กดแล้วไปทัก LINE ของ Hamster Hub</small>
+    </div>
+  </div>
+  <div id="army" aria-hidden="true"><div class="us"><img src="img/s/heavy.webp" alt="" style="--i:0;--h:1.25"><img src="img/s/archer.webp" alt="" style="--i:1;--h:0.95"><img src="img/s/knight.webp" alt="" style="--i:2;--h:1"><img src="img/s/archer.webp" alt="" style="--i:3;--h:0.95"><img src="img/s/knight.webp" alt="" style="--i:4;--h:1"><img src="img/s/knight.webp" alt="" style="--i:5;--h:1"></div><div class="foe"><img src="img/s/runner.webp" alt="" style="--i:0;--h:0.75"><img src="img/s/slime.webp" alt="" style="--i:1;--h:1.1"><img src="img/s/tv.webp" alt="" style="--i:2;--h:1.2"></div></div>
+</section>
+</main>
+<footer><p>Path of AI Game Web โดย <a href="https://www.hamsterhub.co/" target="_blank" rel="noopener">Hamster Hub</a></p><p class="fine">TFT, Golden Spatula, Minecraft, Oxygen Not Included และ Limbus Company เป็นเครื่องหมายการค้าของเจ้าของแต่ละราย กล่าวถึงเพื่ออธิบายระบบเกมเท่านั้น คอร์สนี้ไม่เกี่ยวข้องกับเจ้าของเกม</p></footer>
+<script src="js/engine.js"></script><script src="js/main.js"></script>
+</body>
+</html>
