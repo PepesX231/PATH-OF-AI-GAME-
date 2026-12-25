@@ -3,7 +3,7 @@ N='https://www.hamsterhub.co/nest/project/#'; P='https://www.hamsterhub.co/nest/
 W=[('btb','Beyond The Board','แอ็กชันวางแผน ธีมหมากรุก','C',N+'beyond-the-board-c130dfbd'),
 ('cs','Command Select','ยิงมุมมองบุคคลที่หนึ่ง','เจ, พีพี',N+'command-select-c13071ea'),
 ('ls','Last Sound','เอาตัวรอดจากฝูงศัตรู','โจม, Tin',N+'last-sound-c1309dfb'),
-('nonex','PROJECT NONE X','วางแผนการรบ (RTS)','Papie, โกเท็น, Jin, เฟิส',P+'projectnonex-4f0340d6'),
+('nonex','PROJECT NONE X','วางแผนการรบ','Papie, โกเท็น, Jin, เฟิส',P+'projectnonex-4f0340d6'),
 ('nerv','NERVYRA','เกมเนื้อเรื่อง','นานา, พลอย, ยูริ',N+'nervyra-lost-in-memories-c130ccf1'),
 ('slash','RE//SLASH','แอ็กชันฟันดาบ','Dinsow, Phoom, Pete, ซี',P+'re-slash-4f033c19'),
 ('rat','RATRUNNER','เกมเนื้อเรื่อง','Ken, Muftee, อันดา, Zaid',N+'ratrunner-c130a0dc'),
@@ -34,6 +34,6 @@ run=lambda l:''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">
 run1=run([('heavy',1.3),('archer',.95),('knight',1),('archer',.95),('knight',1)])+'<b></b>'+run([('slime',1),('runner',.7),('runner',.75)])
 run2=run([('knight',1),('archer',.95),('heavy',1.2)])+'<b></b>'+run([('tv',1.6),('slime',1.1)])
 html=open('src.html').read()
-for k,v in dict(CARDS=cards,REEL=reel,COVERS=cov,TRI=tri,ROW1=''.join(map(tile,W[:6])),ROW2=''.join(map(tile,W[6:])),LINE=LINE,RUN1=run1,RUN2=run2).items(): html=html.replace('{{'+k+'}}',v)
+for k,v in dict(CARDS=cards,REEL=reel,COVERS=cov,TRI=tri,ROW1=''.join(map(tile,W)),LINE=LINE,RUN1=run1,RUN2=run2).items(): html=html.replace('{{'+k+'}}',v)
 assert '{{' not in html
 open('index.html','w').write(html);print(len(html))
