@@ -72,8 +72,8 @@ $$('.sc img,.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.com
 
 /* same foundation: three clips looping side by side */
 {
-  const tv = $$('.tv'); let made = false, seen = false; const ps = [];
-  if (!RM.matches) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen && !made) { made = true; tv.forEach((b, i) => clip($('.yt', b), b.dataset.v, +b.dataset.s, 'คลิปเกม').then(p => { ps[i] = p; if (!seen) p.pauseVideo(); }).catch(() => {})); setInterval(() => { if (!seen || document.hidden) return; ps.forEach((p, i) => { const t = p.getCurrentTime(), a = +tv[i].dataset.s; if (p.getPlayerState() === 1 && t > a + 2.6) tv[i].classList.add('play'); if (t >= +tv[i].dataset.e) p.seekTo(a + 3, true); }); }, 250); } else ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: '250px' }).observe($('.tri'));
+  const tv = $$('.tv'); let made = false, seen = false; const ps = [], run = [];
+  if (!RM.matches) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen && !made) { made = true; tv.forEach((b, i) => clip($('.yt', b), b.dataset.v, +b.dataset.s, 'คลิปเกม').then(p => { ps[i] = p; if (!seen) p.pauseVideo(); }).catch(() => {})); setInterval(() => { if (!seen || document.hidden) return; ps.forEach((p, i) => { const t = p.getCurrentTime(), on = p.getPlayerState() === 1; run[i] = on ? (run[i] || 0) + 1 : 0; if (run[i] > 16) tv[i].classList.add('play'); else if (!on) tv[i].classList.remove('play'); if (t >= +tv[i].dataset.e) { tv[i].classList.remove('play'); run[i] = 0; p.seekTo(+tv[i].dataset.s, true); } }); }, 250); } else ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: '250px' }).observe($('.tri'));
 }
 
 /* ---------- checkpoints: a map with the same battle drawn at six stages ---------- */
