@@ -28,7 +28,7 @@ V=[('MUV5dqaumHE','Elden Ring'),('uHGShqcAHlQ','Zelda: Tears of the Kingdom'),('
 ('lMdsrZ1otlA','Genshin Impact'),('IhhjcB2ZjIM','VALORANT'),('N5B-GlawugI','Cuphead'),('0YKjFoGxbec','Among Us'),('4uP2MyUL49s','Stray')]
 yt=lambda v,n,f,c='',x='':f'<button type="button" class="yb {c}" data-yt="{v}" data-n="{n}" aria-label="ดูคลิป {n}"{x}><img src="{Y}{v}/{f}.jpg" alt="" loading="lazy"></button>'
 cov=''.join(yt(v,n,'hqdefault',x=f' style="--i:{i}"') for i,(v,n) in enumerate(V))
-T=[('liNLLx874g4','TFT','hq2',28,46),('ZNR_pzTNAQk','Limbus Company','hqdefault',8,34),('MmB9b5njVbA','Minecraft','hq2',24,50)]
+T=[('liNLLx874g4','TFT','hq2',28,46),('ZNR_pzTNAQk','Limbus Company','hqdefault',8,34),('MmB9b5njVbA','Minecraft','hq2',29,44)]
 tri=''.join(f'<div class="tv t{k+1}" data-v="{v}" data-s="{a}" data-e="{b}"><div class="yt"></div>'+yt(v,n,f)+'</div>' for k,(v,n,f,a,b) in enumerate(T))
 LINE='https://page.line.me/jkm4247u?openQrModal=true'
 run=lambda l:''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">' for i,(n,h) in enumerate(l))
