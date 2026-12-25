@@ -20,6 +20,8 @@ C=[('3 วัน','ไอเดีย','วาดเกมของตัวเ�
 cards=''.join(f'<li class="sp{" on" if i==0 else ""}"><span class="ph"><canvas data-m="{i}" role="img" aria-label="เกมในขั้น{t}"></canvas>{"<em>เล่นได้แล้ว!</em>" if i==5 else ""}</span><b class="no">{i+1}</b><h3>{t}</h3><p>{x}</p><small>{d if i==5 else "ใช้เวลา "+d}</small></li>' for i,(d,t,x) in enumerate(C))
 # official YouTube uploads only: (id, name). Nothing is copied into this repo, images and clips stream from YouTube
 Y='https://i.ytimg.com/vi/'
+R=[('LzSdDHq8Lr8','Golden Spatula'),('liNLLx874g4','TFT'),('ZNR_pzTNAQk','Limbus Company')]
+reel=''.join(f'<div class="sc" data-v="{v}" data-n="{n}"><div class="yt"></div></div>' for v,n in R)
 V=[('MUV5dqaumHE','Elden Ring'),('uHGShqcAHlQ','Zelda: Tears of the Kingdom'),('rTNfgIAi3pY','Ghost of Tsushima'),('6XGeJwsUP9c','Hollow Knight: Silksong'),('Dw_oH5oiUSE','Red Dead Redemption 2'),
 ('-b2SV5fkQrk','Persona 5 Royal'),('wGQHQc_3ycE','Super Mario Odyssey'),('kXZoKdr-xeo','Lies of P'),('N-xHcvug3WI','GTA V'),('K0u_kAWLJOA','God of War'),
 ('rXMX4YJ7Lks','Sekiro'),('jLuJbSjo7NA','Minecraft'),('wcLayGm_pM4','Oxygen Not Included'),('ot7uXNQskhs','Stardew Valley'),('Bz8l935Bv0Y','Hades'),
@@ -33,6 +35,6 @@ run=lambda l:''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">
 run1=run([('heavy',1.3),('archer',.95),('knight',1),('archer',.95),('knight',1)])+'<b></b>'+run([('slime',1),('runner',.7),('runner',.75)])
 run2=run([('knight',1),('archer',.95),('heavy',1.2)])+'<b></b>'+run([('tv',1.6),('slime',1.1)])
 html=open('src.html').read()
-for k,v in dict(CARDS=cards,COVERS=cov,TRI=tri,ROW1=''.join(map(tile,W[:6])),ROW2=''.join(map(tile,W[6:])),LINE=LINE,RUN1=run1,RUN2=run2).items(): html=html.replace('{{'+k+'}}',v)
+for k,v in dict(CARDS=cards,REEL=reel,COVERS=cov,TRI=tri,ROW1=''.join(map(tile,W[:6])),ROW2=''.join(map(tile,W[6:])),LINE=LINE,RUN1=run1,RUN2=run2).items(): html=html.replace('{{'+k+'}}',v)
 assert '{{' not in html
 open('index.html','w').write(html);print(len(html))

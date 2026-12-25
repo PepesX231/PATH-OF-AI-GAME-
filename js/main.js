@@ -1,50 +1,11 @@
 (() => {
-const { Sim, Stage, ready, readyInk, T, clamp, rng, shape } = RTS;
+const { Sim, Stage, ready, readyInk, clamp, rng, shape } = RTS;
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const RM = matchMedia('(prefers-reduced-motion:reduce)');
 const wFor = a => Math.round(clamp(a, .72, 4) * 560);
 const warm = (s, sec) => { for (let i = 0; i < sec * 60; i++) s.step(1 / 60); return s; };
 
-/* ---------- hero: the playable battle ---------- */
-{
-  const cv = $('#game'), hud = $('#hud'), coins = $('#coins'), msg = $('#gmsg'), hint = $('#hint'), ult = $('#ult'), cdn = $('.cdn', ult);
-  let sim = null, mine = false, idle = 0, over = false, t0 = 0, slow = 0; const dims = a => a < 1.25 ? [Math.round(clamp(a, .72, 4) * 560), 560] : [Math.round(Math.min(a, 4) * 480), 480];
-  const mk = ([W, H]) => { const s = new Sim({ W, H, auto: !mine, seed: 11, hero: 1 }); s.onover = r => { slow = 1.1; if (!mine) return; for (let i = 0; i < 70; i++) s.bit(W * s.R(), H * .3 * s.R(), ['#FF6B00', '#FFE27A', '#F8F4EA', '#2E77B5'][i % 4], 240); const n = Math.round(s.t - t0); setTimeout(() => { if (!mine || !s.over) return; msg.hidden = false; $('#gtitle').textContent = r > 0 ? 'ชนะแล้ว!' : 'ฐานแตกแล้ว'; $('#gtext').textContent = r > 0 ? `พังหอปีศาจใน ${Math.floor(n / 60) ? Math.floor(n / 60) + ' นาที ' : ''}${n % 60} วินาที เกมแบบนี้แหละที่น้องจะได้ทำเอง` : 'ลองส่งค้อนยักษ์ไปยืนหน้า แล้วใช้ฝนธนูตอนปีศาจรวมกลุ่ม'; }, 1300); }; return s; };
-
-  /* before anyone plays, a cursor shows how: drag over the hamsters, then send them */
-  const G = { t: 0, a: null, on: false }, ghost = dt => {
-    if (over || mine || !sim) { if (G.on) { sim.box = null; G.on = false; } return; } G.t += dt; const own = sim.units.filter(u => !u.side && u.hp > 0), touch = sim.W < 760;
-    if (G.t < 1.2 || own.length < 3 || sim.over) { G.on = false; if (own.length < 3) G.t = 0; return; }
-    if (!G.on) { G.on = true; const f = own.slice().sort((a, b) => a.x - b.x).slice(0, 6), x = f.map(u => u.x), y = f.map(u => u.y); G.a = [Math.min(...x) - 46, Math.min(...y) - 96, Math.max(...x) + 46, Math.max(...y) + 18]; const e = sim.units.filter(u => u.side && u.hp > 0).sort((a, b) => a.x - b.x)[0]; G.b = e ? [clamp(e.x, 60, sim.W - 130), clamp(e.y, 100, sim.H - 50)] : [sim.W * .6, sim.H * .5]; G.sel = G.cmd = 0; G.t = 1.2; if (touch) G.t = 2.6; G.p = touch ? G.b : [G.a[0], G.a[1]]; }
-    const s = G.t - 1.2, E = v => v * v * (3 - 2 * v);
-    if (s < .5) G.p = [G.a[0], G.a[1]]; else if (s < 1.4) { const k = E((s - .5) / .9); G.p = [G.a[0] + (G.a[2] - G.a[0]) * k, G.a[1] + (G.a[3] - G.a[1]) * k]; sim.box = [G.a[0], G.a[1], ...G.p]; }
-    else { if (!G.sel) { G.sel = 1; if (!touch) sim.selectBox(...G.a); sim.box = null; } if (s < 2.5) { const k = E(clamp((s - 1.55) / .8)), o = touch ? G.b : [G.a[2], G.a[3]]; G.p = [o[0] + (G.b[0] - o[0]) * k, o[1] + (G.b[1] - o[1]) * k]; } else { if (!G.cmd) { G.cmd = 1; sim.command(...G.b); } if (s > 3.9) { G.on = false; G.t = -2.2; sim.units.forEach(u => u.sel = 0); } } }
-  };
-  const cursor = (c, k) => { if (!G.on || mine) return; const s = G.t - 1.2, dn = s > .4 && s < 1.4 || s > 2.4 && s < 2.7, tx = s < 1.5 && sim.W >= 760 ? 'ลากคลุมหนู' : 'คลิกสั่งไปตี', small = sim.W < 760; c.save(); c.scale(k, k); c.translate(G.p[0], G.p[1]); const z = dn ? .86 : 1; c.save(); c.scale(z * 1.25, z * 1.25); c.beginPath(); [[0, 0], [0, 27], [6.5, 21], [11, 31], [16, 29], [11.5, 19], [20, 19]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p)); c.closePath(); c.lineJoin = 'round'; c.shadowColor = '#0007'; c.shadowBlur = 6; c.shadowOffsetY = 4; c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(); c.shadowColor = '#0000'; c.fillStyle = '#1A1A1A'; c.fill(); c.restore();
-    const f = small ? 19 : 18, label = small ? 'แตะสั่งไปตี' : tx; c.font = `700 ${f}px ${RTS.FONT}`; const w = c.measureText(label).width + 22, flip = G.p[0] + 40 + w > sim.W; c.fillStyle = '#FF6B00'; c.fillRect(flip ? -w - 12 : 32, 14, w, f * 1.75); c.fillStyle = '#1A1A1A'; c.fillText(label, (flip ? -w - 12 : 32) + 11, 14 + f * 1.22); c.restore(); };
-
-  const stage = new Stage(cv, {
-    resize(st, a) { const d = dims(a); if (!sim || Math.abs(sim.W - d[0]) > 40 || sim.H !== d[1]) { const was = mine; mine = false; sim = mk(d); warm(sim, 6); if (was) { hint.classList.remove('off'); msg.hidden = true; } } else sim.W = d[0]; },
-    step(dt) { if (slow > 0) { slow -= dt; dt *= .3; } sim.step(dt); ghost(dt); if (mine) { idle += dt; if (idle > 60) { mine = false; sim = mk([sim.W, sim.H]); warm(sim, 5); msg.hidden = true; hint.classList.remove('off'); } } },
-    draw(ctx, st) { const k = st.h / sim.H; sim.draw(ctx, 5, k); cursor(ctx, k); const c = Math.floor(sim.coins); if (coins._v !== c) { coins._v = c; coins.textContent = c; $$('[data-buy]', hud).forEach(b => b.classList.toggle('poor', c < T[b.dataset.buy].cost)); }
-      const cd = clamp(1 - (sim.t - sim.rainT) / 12); if (ult._v !== cd) { ult._v = cd; cdn.style.transform = `scaleY(${cd.toFixed(3)})`; ult.classList.toggle('ready', cd === 0 && mine); } }
-  });
-  const take = () => { idle = 0; if (mine) return; if (sim.over) { mine = true; sim = mk([sim.W, sim.H]); ['knight', 'knight', 'archer'].forEach(x => sim.spawn(x)); } mine = true; G.on = false; hint.classList.add('off'); sim.auto = false; sim.box = null; for (const b of sim.base) b.hp = b.max; sim.units.forEach(u => { u.sel = 0; u.cmd = null; }); sim.wave = 0; sim.bossed = 0; sim.nextWave = sim.t + 3; sim.coins = 120; sim.rainT = -99; t0 = sim.t; };
-  const pulse = (b, ok) => { b.classList.remove('ok', 'no'); void b.offsetWidth; b.classList.add(ok ? 'ok' : 'no'); };
-  const buy = b => { take(); pulse(b, sim.buy(b.dataset.buy)); }, rain = () => { take(); pulse(ult, sim.volley()); };
-  $$('[data-buy]', hud).forEach(b => b.addEventListener('click', () => buy(b))); ult.addEventListener('click', rain);
-  addEventListener('keydown', e => { if (!mine || !stage.on || e.ctrlKey || e.metaKey || e.altKey) return; const b = $$('[data-buy]', hud)[+e.key - 1]; if (b) buy(b); else if (e.key === '4') rain(); });
-  $('#again').addEventListener('click', () => { msg.hidden = true; mine = true; idle = 0; slow = 0; sim = mk([sim.W, sim.H]); sim.coins = 120; t0 = 0; ['knight', 'knight', 'archer'].forEach(x => sim.spawn(x)); });
-  const P = e => { const r = cv.getBoundingClientRect(), k = sim.H / r.height; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
-  let d0 = null;
-  cv.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { over = true; } }); cv.addEventListener('pointerleave', () => { over = false; G.t = 0; });
-  cv.addEventListener('pointerdown', e => { d0 = [...P(e), e.clientX, e.clientY]; if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (!d0 || e.pointerType !== 'mouse') return; const p = P(e); if (Math.hypot(e.clientX - d0[2], e.clientY - d0[3]) > 8) { take(); sim.box = [d0[0], d0[1], p[0], p[1]]; } });
-  cv.addEventListener('pointerup', e => { if (!d0) return; const p = P(e), far = Math.hypot(e.clientX - d0[2], e.clientY - d0[3]) > 10; if (sim.box) { sim.selectBox(...sim.box); sim.box = null; } else if (!far) { take(); sim.command(p[0], p[1]); } d0 = null; });
-  cv.addEventListener('pointercancel', () => { d0 = null; if (sim) sim.box = null; });
-  ready.then(() => { sim.bg = {}; stage.paint(); document.documentElement.classList.add('go'); });
-  window.__hero = () => sim;
-}
+ready.then(() => document.documentElement.classList.add('go'));
 
 /* ---------- highlight carousel ---------- */
 {
@@ -66,12 +27,39 @@ const clip = (el, id, start, title) => YTR.then(Y => new Promise(ok => { const p
   events: { onReady() { p.mute(); p.getIframe().title = title; p.getIframe().tabIndex = -1; p.playVideo(); ok(p); }, onApiChange() { try { p.setOption('captions', 'track', {}); p.unloadModule('captions'); } catch (e) {} } } }); }));
 $$('.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.complete && !im.naturalWidth) im.remove(); });
 
+/* hero: a cut list. Each player is woken early behind the visible one, so YouTube's own bars are gone by the time we cut to it */
+let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
+{
+  const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-v]', box), LEAD = 5;
+  const SH = [[0, 32, 35.4], [1, 32, 35.4], [2, 26, 29.4], [0, 47, 50.4], [1, 42, 45.2], [2, 43, 46.4], [0, 15, 18], [1, 50, 53], [2, 12, 15.4]];
+  const pl = [null, null, null], want = [null, null, null], still = [0, 0, 0]; let n = -1, seen = true, fails = 0;
+  const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); };
+  const run = p => p && p.getPlayerState() === 1, good = k => { const [i, a, z] = SH[k], p = pl[i]; if (!run(p) || still[i] < 32) return false; const t = p.getCurrentTime(); return t >= a - .15 && t < z - .8; };
+  const wake = (k, wait) => { const [i, a] = SH[k], p = pl[i]; if (!p || want[i] === k) return; want[i] = k; still[i] = 0; p.seekTo(Math.max(0, a - wait), true); p.playVideo(); };
+  const tick = () => {
+    if (!seen || document.hidden) return; sc.forEach((_, i) => { still[i] = run(pl[i]) ? still[i] + 1 : 0; });
+    if (n < 0) { /* our own clip is on: go to the first shot that is ready */
+      for (let i = 0; i < 3; i++) if (pl[i] && want[i] === null) wake(i, LEAD); for (let k = 0; k < 3; k++) if (good(k)) { n = k; want.fill(null); want[SH[k][0]] = k; top(sc[SH[k][0]]); heroOn(); op.pause(); return; }
+      for (let i = 0; i < 3; i++) if (pl[i] && want[i] !== null && run(pl[i]) && pl[i].getCurrentTime() > SH[want[i]][2]) want[i] = null; return; }
+    const [i, , z] = SH[n], p = pl[i], left = run(p) ? z - p.getCurrentTime() : 0; let acc = Math.max(0, left);
+    for (let d = 1; d < 3; d++) { const k = (n + d) % SH.length; if (acc <= LEAD) wake(k, Math.max(acc, 3.9)); acc += SH[k][2] - SH[k][1]; }
+    if (left <= 0) { let k = -1; for (let d = 1; d < 3; d++) if (good((n + d) % SH.length)) { k = (n + d) % SH.length; break; }
+      if (k >= 0) { n = k; fails = 0; top(sc[SH[k][0]]); want[i] = null; if (SH[k][0] !== i && p) p.pauseVideo(); op.pause(); }
+      else if (!run(p) || ++fails > 12) { /* nothing ready: never show a still, fall back to our clip */ fails = 0; n = -1; want.fill(null); op.play().catch(() => {}); top(op); } }
+  };
+  if (RM.matches) op.pause(); else {
+    op.play().catch(() => {}); sc.forEach((b, i) => clip($('.yt', b), b.dataset.v, Math.floor(SH[i][1] - LEAD), 'คลิปเกม ' + b.dataset.n).then(p => pl[i] = p).catch(() => {})); setInterval(tick, 100);
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) { want.fill(null); if (n < 0) op.play().catch(() => {}); else { n = -1; top(op); op.play().catch(() => {}); } } else { op.pause(); pl.forEach(q => q && q.pauseVideo()); } }, { threshold: .05 }).observe(box);
+  }
+  window.__reel = () => ({ n, top: box.querySelector('.top').dataset.n || 'opener' });
+}
+
 /* same foundation: three clips looping side by side */
 {
   const tv = $$('.tv'); let made = false, seen = innerWidth > 860, first = seen; const ps = [], run = [], off = [];
   const make = () => { if (made) return; made = true; tv.forEach((b, i) => clip($('.yt', b), b.dataset.v, +b.dataset.s, 'คลิปเกม').then(p => { ps[i] = p; if (!seen) setTimeout(() => !seen && p.pauseVideo(), 1500); }).catch(() => {}));
     setInterval(() => { if (!seen || document.hidden) return; ps.forEach((p, i) => { const t = p.getCurrentTime(), on = p.getPlayerState() === 1; run[i] = on ? (run[i] || 0) + 1 : 0; if (run[i] > 14) tv[i].classList.add('play'); else if (!on) { tv[i].classList.remove('play'); off[i] = (off[i] || 0) + 1; if (off[i] % 14 === 0) p.loadVideoById({ videoId: tv[i].dataset.v, startSeconds: +tv[i].dataset.s }); else if (p.getPlayerState() !== 3) p.playVideo(); } if (on) off[i] = 0; if (t >= +tv[i].dataset.e) { tv[i].classList.remove('play'); run[i] = 0; p.seekTo(+tv[i].dataset.s, true); } }); }, 250); };
-  if (!RM.matches) { if (first) addEventListener('load', () => setTimeout(make, 900)); new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (first && !v) return; first = false; seen = v; if (seen) make(); ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: innerWidth > 860 ? '1900px 0px' : '1300px 0px' }).observe($('.tri')); }
+  if (!RM.matches) { if (first) Promise.race([heroReady, new Promise(r => setTimeout(r, 9000))]).then(() => setTimeout(make, 1500)); new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (first && !v) return; first = false; seen = v; if (seen) make(); ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: innerWidth > 860 ? '1900px 0px' : '1300px 0px' }).observe($('.tri')); }
 }
 
 /* ---------- checkpoints: a map with the same battle drawn at six stages ---------- */
