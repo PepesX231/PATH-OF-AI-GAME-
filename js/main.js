@@ -50,7 +50,7 @@ $$('.sc img,.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.com
 
 /* hero: three players stacked in one box. The next one starts early underneath, then a hard cut */
 {
-  const box = $('.stg'), sc = $$('.sc', box), PRE = 4.8, SH = [[0, 31.5, 37], [1, 32, 37.5], [2, 11, 16.5], [0, 46.5, 51], [1, 40, 46], [2, 25, 31]];
+  const box = $('.stg'), sc = $$('.sc', box), PRE = 4.8, SH = [[0, 31.5, 37], [1, 31.5, 36.3], [2, 11, 16.5], [0, 46.5, 51], [1, 40, 46], [2, 25, 31]];
   const pl = [null, null, null]; let n = 0, seen = true, armed = false, alive = false, late = 0, since = 0;
   const front = i => sc.forEach((b, k) => b.classList.toggle('top', k === i));
   const arm = k => { const [i, a] = SH[k]; if (pl[i]) { pl[i].seekTo(Math.max(0, a - PRE), true); pl[i].playVideo(); } };
