@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of AI Game Web | สร้างเกมเป็นใน 2 สัปดาห์ | Hamster Hub</title>
-<meta name="claude:search" content="หน้าเว็บคอร์สทำเกมวางแผนการรบ (RTS) บนเว็บใน 2 สัปดาห์ เปิดมาเจอเกมกระดาษที่เล่นได้จริง หนูแฮมสเตอร์สู้ปีศาจสีม่วงบนแผ่นรองตัด เลื่อนลงเห็นเกมเดียวกันโตจากรูปวาดดินสอจนเสร็จ มีผลงานเกมของนักเรียนและปุ่มสมัคร Landing page for a two-week game making course with a playable paper RTS.">
+<meta name="claude:search" content="หน้าเว็บคอร์สทำเกมวางแผนการรบ (RTS) บนเว็บใน 2 สัปดาห์ เปิดมาเจอคลิป Golden Spatula, TFT และ Limbus Company แล้วลองเล่นเกมหนูกระดาษได้ มีแผนที่เช็กพอยต์ 6 ขั้น ผลงานเกมนักเรียน และปุ่มสมัคร Landing page for a two-week web RTS game making course.">
 <meta name="description" content="คอร์สทำเกมวางแผนการรบ (RTS) บนเว็บ ใน 2 สัปดาห์ เรียนผ่าน Discord 28 ธ.ค. – 8 ม.ค. เริ่มจาก 0 ไม่ต้องมีพื้นฐาน 490 บาท">
 <meta name="theme-color" content="#EDE6D9">
 <link rel="canonical" href="https://pepesx231.github.io/PATH-OF-AI-GAME-/">
@@ -14,7 +14,7 @@
 <meta property="og:description" content="เรียนผ่าน Discord 28 ธ.ค. – 8 ม.ค. เริ่มจาก 0 ไม่ต้องมีพื้นฐาน 490 บาท">
 <meta property="og:image" content="https://pepesx231.github.io/PATH-OF-AI-GAME-/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@400;500;600;700;800&family=Sriracha&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -33,16 +33,9 @@
     <h1><span class="w">สร้างเกมเป็น</span> <span class="w hot">ใน 2 สัปดาห์</span></h1>
     <p class="sub">ต่อยอดสู่มหาลัย TOP</p>
   </div>
-  <div class="mat" id="mat">
-    <canvas id="game" role="img" aria-label="เกมวางแผนการรบที่เล่นได้ หนูแฮมสเตอร์กระดาษสู้กับปีศาจสีม่วง"></canvas>
-    <p id="hint"><span class="pc">เกมนี้เล่นได้จริง! ลากคลุมหนู แล้วคลิกสั่งให้ไปตี</span><span class="mb">เกมนี้เล่นได้จริง! แตะเพื่อสั่งหนูไปตี</span></p>
-    <div id="hud">
-      <p class="cn"><img src="img/s/coins.webp" alt="เหรียญ" width="34" height="26"><b id="coins">60</b></p>
-      <button type="button" data-buy="knight"><img src="img/s/knight.webp" alt=""><b>อัศวิน</b><i>30</i></button>
-      <button type="button" data-buy="archer"><img src="img/s/archer.webp" alt=""><b>นักธนู</b><i>40</i></button>
-      <button type="button" data-buy="heavy"><img src="img/s/heavy.webp" alt=""><b>ค้อนยักษ์</b><i>90</i></button>
-    </div>
-    <div id="gmsg" role="status" hidden><p id="gtitle"></p><p id="gtext"></p><div><a class="btn" href="{{LINE}}" target="_blank" rel="noopener">สมัครเรียน</a><button class="btn ink" id="again" type="button">เล่นอีกรอบ</button></div></div>
+  <div id="reel" aria-label="คลิปเกมวางแผนการรบที่ดัง ๆ">
+    <div class="stg">{{REEL}}<div class="live"><div id="yt"></div></div></div>
+    <div class="gtabs" role="group" aria-label="เลือกเกม">{{GTABS}}</div>
   </div>
   <dl class="facts">
     <div><dt>เรียนที่</dt><dd>Discord</dd></div>
@@ -51,6 +44,21 @@
     <div><dt>เริ่มจาก 0</dt><dd>ไม่ต้องมีพื้นฐาน</dd></div>
     <div><dt>ทำเป็น</dt><dd>เกมบนเว็บ</dd></div>
   </dl>
+</section>
+
+<section id="play" class="paper">
+  <h2 class="rv"><span>แล้วน้องก็ทำเกมแบบนี้เองได้</span></h2>
+  <div class="mat" id="mat">
+    <canvas id="game" role="img" aria-label="เกมวางแผนการรบที่เล่นได้ หนูแฮมสเตอร์กระดาษสู้กับปีศาจสีม่วง"></canvas>
+    <p id="hint"><span class="pc">ลองเล่นเลย! ลากคลุมหนู แล้วคลิกสั่งให้ไปตี</span><span class="mb">ลองเล่นเลย! แตะเพื่อสั่งหนูไปตี</span></p>
+    <div id="hud">
+      <p class="cn"><img src="img/s/coins.webp" alt="เหรียญ" width="34" height="26"><b id="coins">60</b></p>
+      <button type="button" data-buy="knight"><img src="img/s/knight.webp" alt=""><b>อัศวิน</b><i>30</i></button>
+      <button type="button" data-buy="archer"><img src="img/s/archer.webp" alt=""><b>นักธนู</b><i>40</i></button>
+      <button type="button" data-buy="heavy"><img src="img/s/heavy.webp" alt=""><b>ค้อนยักษ์</b><i>90</i></button>
+    </div>
+    <div id="gmsg" role="status" hidden><p id="gtitle"></p><p id="gtext"></p><div><a class="btn" href="{{LINE}}" target="_blank" rel="noopener">สมัครเรียน</a><button class="btn ink" id="again" type="button">เล่นอีกรอบ</button></div></div>
+  </div>
 </section>
 
 <section id="highlight" class="dark seam">
@@ -68,23 +76,21 @@
   <div class="ctl"><div id="hldots"></div><button id="hlplay" type="button" aria-label="หยุดเล่นอัตโนมัติ"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pz" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="py" d="M6 4l10 6-10 6z"/></svg></button></div>
 </section>
 
-<section id="check" class="paper seam">
-  <div class="pinned">
-    <h2>จากรูปวาด จนเป็นเกมที่เล่นได้</h2>
-    <div class="board"><canvas id="evo" role="img" aria-label="เกมเดียวกันค่อย ๆ เปลี่ยนจากรูปวาดดินสอเป็นเกมที่เสร็จแล้ว"></canvas><p id="evoend"><b>เกมของน้อง</b><span>พร้อมให้เพื่อนเล่น</span></p></div>
-    <div class="cards">{{CARDS}}</div>
-    <ol class="trek" aria-label="เช็กพอยต์"><li class="ln" aria-hidden="true"><i id="trekline"></i></li>{{PINS}}<li id="trek" aria-hidden="true"><img src="img/s/knight.webp" alt=""></li></ol>
+<section id="check" class="green seam">
+  <h2 class="rv"><span><i>จากรูปวาด</i> <i>จนเป็นเกมที่เล่นได้</i></span></h2>
+  <div id="map">
+    <canvas id="road" aria-hidden="true"></canvas>
+    <img class="dc a" src="img/s/castle.webp" alt=""><img class="dc b" src="img/s/tower.webp" alt=""><img class="dc c" src="img/s/tree.webp" alt=""><img class="dc d" src="img/s/pine.webp" alt=""><img class="dc e" src="img/s/coins.webp" alt=""><img class="dc f" src="img/s/pine.webp" alt="">
+    <ol class="stops">{{CARDS}}</ol>
+    <div id="squad" aria-hidden="true"><img src="img/s/heavy.webp" alt=""><img src="img/s/archer.webp" alt=""><img src="img/s/knight.webp" alt=""></div>
   </div>
 </section>
 
 <section id="why" class="dark seam">
   <div class="wrap">
     <h2 class="rv"><span>ทำไมต้อง RTS</span></h2>
-    <p class="lead">RTS คือเกมวางแผนการรบแบบสด ๆ <b>เกมดังหลายเกมมีรากฐานเดียวกัน</b> ทำเป็นหนึ่งเกม ก็ต่อยอดไปเกมที่ชอบได้</p>
-    <div class="sysg">
-      <div class="sys" role="tablist" aria-label="ระบบในเกม RTS">{{TABS}}</div>
-      <div class="sysr" id="syspanel" role="tabpanel"><canvas id="sys" role="img" aria-label="ตัวอย่างระบบในเกมที่กดเล่นได้"></canvas><p class="scap pop"><span id="syscap"></span></p></div>
-    </div>
+    <div class="wy"><h3><span>ต่อยอดได้</span> <span>ทุกแนวเกม</span></h3><div class="cov">{{COVERS}}</div></div>
+    <div class="wy"><h3><span>เกมดังหลายเกม</span> <span>มีรากฐานเดียวกัน</span></h3><div class="tri">{{TRI}}</div></div>
   </div>
 </section>
 
@@ -96,7 +102,7 @@
   <ul class="row">{{ROW2}}</ul>
 </section>
 
-<section id="ready">
+<section id="ready" class="green">
   <div class="rin">
     <h2>Ready?</h2>
     <div class="tkt">
@@ -106,10 +112,11 @@
       <small>กดแล้วไปทัก LINE ของ Hamster Hub</small>
     </div>
   </div>
-  <div id="army" aria-hidden="true"><div class="us">{{ARMY}}</div><div class="foe">{{FOE}}</div></div>
+  <div id="army" aria-hidden="true"><div class="go1">{{RUN1}}</div><div class="go2">{{RUN2}}</div></div>
 </section>
 </main>
-<footer><p>Path of AI Game Web โดย <a href="https://www.hamsterhub.co/" target="_blank" rel="noopener">Hamster Hub</a></p><p class="fine">TFT, Golden Spatula, Minecraft, Oxygen Not Included และ Limbus Company เป็นเครื่องหมายการค้าของเจ้าของแต่ละราย กล่าวถึงเพื่ออธิบายระบบเกมเท่านั้น คอร์สนี้ไม่เกี่ยวข้องกับเจ้าของเกม</p></footer>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dv"></div><div class="db"><p id="dlgt"></p><a id="dlgl" target="_blank" rel="noopener">เปิดใน YouTube</a><button type="button" id="dlgx">ปิด</button></div></dialog>
+<footer><p>Path of AI Game Web โดย <a href="https://www.hamsterhub.co/" target="_blank" rel="noopener">Hamster Hub</a></p><p class="fine">คลิปและภาพเกมมาจากช่อง YouTube ทางการของแต่ละเกม เป็นลิขสิทธิ์และเครื่องหมายการค้าของเจ้าของเกม คอร์สนี้ไม่เกี่ยวข้องกับเจ้าของเกม</p></footer>
 <script src="js/engine.js"></script><script src="js/main.js"></script>
 </body>
 </html>

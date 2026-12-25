@@ -15,20 +15,27 @@ W=[('btb','Beyond The Board','แอ็กชันวางแผน ธีม�
 def tile(w):
   k,t,g,b,u=w
   return f'<li><a class="tl" href="{u}" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/{k}.mp4" poster="img/v/{k}.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">{g}</span><b>{t}</b><small>{b}</small></a></li>'
-C=[('3 วัน','ไอเดีย',['ลองเล่นเกม RTS แล้ววิเคราะห์กับเพื่อน','ออกแบบเกมของตัวเอง','วาดสตอรี่บอร์ด แล้วนำเสนอ']),
-('2 วัน','ลองระบบ',['สอนตัวละครให้รู้ว่าควรทำอะไรตอนไหน','ทำระบบหลักให้เห็นว่าเกมเล่นยังไง']),
-('2 วัน','สร้างฉาก',['เอาระบบมาเล่นในฉากเล็ก ๆ ดูว่าสนุกไหม','ทำด่านจริง']),
-('3 วัน','เก็บรายละเอียด',['ใส่เอฟเฟกต์ให้รู้สึกว่าตีโดน','ทำปุ่ม หลอดเลือด และหน้าจอในเกม']),
-('2 วัน','ให้คนอื่นลองเล่น',['คนเล่นรู้ไหมว่าต้องทำอะไร','เล่นแล้วสนุกไหม ติดตรงไหน แล้วกลับไปแก้']),
-('วันสุดท้าย','ส่งเกม',['ส่งงานให้คนสอน','นำเสนอเกมของตัวเอง'])]
-cards=''.join(f'<article class="ck{" on" if i==0 else ""}"><p class="dy">{d}</p><h3>{t}</h3><ul>'+''.join(f'<li>{x}</li>' for x in l)+'</ul></article>' for i,(d,t,l) in enumerate(C))
-pins=''.join(f'<li style="left:{i*20}%"><button class="pin" type="button"><i></i><span>{t}</span></button></li>' for i,(d,t,l) in enumerate(C))
-S=[('ตัวละครสู้เอง','หาเป้า เดินเข้าไป แล้วโจมตี'),('หาทางเดินเอง','มีกำแพงขวาง ก็เดินอ้อมได้'),('เก็บของมาสร้าง','แบ่งงานกันเก็บ แล้วเอาไปสร้างป้อม'),('วางแผนก่อนสู้','เลือกว่าใครตีใคร แล้วดูผล')]
-tabs=''.join(f'<button class="sy" role="tab" type="button" aria-controls="syspanel" aria-selected="{"true" if i==0 else "false"}"><b>{a}</b><span>{b}</span></button>' for i,(a,b) in enumerate(S))
+C=[('3 วัน','ไอเดีย','วาดเกมของตัวเอง'),('2 วัน','ลองระบบ','ตัวละครสู้กันเองได้'),('2 วัน','สร้างฉาก','ทำด่านจริง'),
+('3 วัน','เก็บรายละเอียด','ใส่เอฟเฟกต์และปุ่ม'),('2 วัน','ให้เพื่อนลองเล่น','ดูว่าติดตรงไหน แล้วแก้'),('วันสุดท้าย','ส่งเกม','นำเสนอเกมของตัวเอง')]
+cards=''.join(f'<li class="sp"><span class="ph"><canvas data-m="{i}" role="img" aria-label="เกมในขั้น{t}"></canvas></span><span class="dy">{d}</span><h3><b>{i+1}.</b> {t}</h3><p>{x}</p></li>' for i,(d,t,x) in enumerate(C))
+# official YouTube uploads only: (id, name). Nothing is copied into this repo, images and clips stream from YouTube
+Y='https://i.ytimg.com/vi/'
+R=[('LzSdDHq8Lr8','Golden Spatula',28,50),('liNLLx874g4','TFT',28,54),('ZNR_pzTNAQk','Limbus Company',8,36)]
+POS={'LzSdDHq8Lr8':'maxresdefault','liNLLx874g4':'maxresdefault','ZNR_pzTNAQk':'hqdefault'}
+reel=''.join(f'<button type="button" class="sc" data-v="{v}" data-s="{a}" data-e="{b}" data-n="{n}" aria-label="ดูคลิป {n}"><img src="{Y}{v}/{POS[v]}.jpg" alt=""></button>' for v,n,a,b in R)
+gtabs=''.join(f'<button type="button"><i></i><span>{n}</span></button>' for v,n,a,b in R)
+V=[('MUV5dqaumHE','Elden Ring'),('uHGShqcAHlQ','Zelda: Tears of the Kingdom'),('rTNfgIAi3pY','Ghost of Tsushima'),('6XGeJwsUP9c','Hollow Knight: Silksong'),('Dw_oH5oiUSE','Red Dead Redemption 2'),
+('-b2SV5fkQrk','Persona 5 Royal'),('wGQHQc_3ycE','Super Mario Odyssey'),('kXZoKdr-xeo','Lies of P'),('N-xHcvug3WI','GTA V'),('K0u_kAWLJOA','God of War'),
+('rXMX4YJ7Lks','Sekiro'),('jLuJbSjo7NA','Minecraft'),('wcLayGm_pM4','Oxygen Not Included'),('ot7uXNQskhs','Stardew Valley'),('Bz8l935Bv0Y','Hades'),
+('lMdsrZ1otlA','Genshin Impact'),('IhhjcB2ZjIM','VALORANT'),('N5B-GlawugI','Cuphead'),('0YKjFoGxbec','Among Us'),('4uP2MyUL49s','Stray')]
+yt=lambda v,n,f,c='',x='':f'<button type="button" class="yb {c}" data-yt="{v}" data-n="{n}" aria-label="ดูคลิป {n}"{x}><img src="{Y}{v}/{f}.jpg" alt="" loading="lazy"></button>'
+cov=''.join(yt(v,n,'hqdefault',x=f' style="--i:{i}"') for i,(v,n) in enumerate(V))
+tri=yt('liNLLx874g4','TFT','hq2','t1')+yt('ZNR_pzTNAQk','Limbus Company','hqdefault','t2')+yt('MmB9b5njVbA','Minecraft','hq2','t3')
 LINE='https://page.line.me/jkm4247u?openQrModal=true'
-army=''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">' for i,(n,h) in enumerate([('heavy',1.25),('archer',.95),('knight',1),('archer',.95),('knight',1),('knight',1)]))
-foe=''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">' for i,(n,h) in enumerate([('runner',.75),('slime',1.1),('tv',1.2)]))
+run=lambda l:''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">' for i,(n,h) in enumerate(l))
+run1=run([('heavy',1.3),('archer',.95),('knight',1),('archer',.95),('knight',1)])+'<b></b>'+run([('slime',1),('runner',.7),('runner',.75)])
+run2=run([('knight',1),('archer',.95),('heavy',1.2)])+'<b></b>'+run([('tv',1.6),('slime',1.1)])
 html=open('src.html').read()
-for k,v in dict(CARDS=cards,PINS=pins,TABS=tabs,ROW1=''.join(map(tile,W[:6])),ROW2=''.join(map(tile,W[6:])),LINE=LINE,ARMY=army,FOE=foe).items(): html=html.replace('{{'+k+'}}',v)
+for k,v in dict(CARDS=cards,REEL=reel,GTABS=gtabs,COVERS=cov,TRI=tri,ROW1=''.join(map(tile,W[:6])),ROW2=''.join(map(tile,W[6:])),LINE=LINE,RUN1=run1,RUN2=run2).items(): html=html.replace('{{'+k+'}}',v)
 assert '{{' not in html
 open('index.html','w').write(html);print(len(html))
