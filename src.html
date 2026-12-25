@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of AI Game Web | สร้างเกมเป็นใน 2 สัปดาห์ | Hamster Hub</title>
-<meta name="claude:search" content="หน้าเว็บคอร์สทำเกมวางแผนการรบ (RTS) บนเว็บใน 2 สัปดาห์ เปิดมาเจอคลิป Golden Spatula, TFT และ Limbus Company แล้วลองเล่นเกมหนูกระดาษได้ มีแผนที่เช็กพอยต์ 6 ขั้น ผลงานเกมนักเรียน และปุ่มสมัคร Landing page for a two-week web RTS game making course.">
+<meta name="claude:search" content="หน้าเว็บคอร์สทำเกมวางแผนการรบ (RTS) บนเว็บใน 2 สัปดาห์ เปิดมาเจอเกมหนูกระดาษที่เล่นได้จริง คุมทหาร เรียกฝนธนู สู้บอส มีแผนที่เช็กพอยต์ 6 ขั้น ผลงานเกมนักเรียน และปุ่มสมัคร Landing page for a two-week web RTS game making course.">
 <meta name="description" content="คอร์สทำเกมวางแผนการรบ (RTS) บนเว็บ ใน 2 สัปดาห์ เรียนผ่าน Discord 28 ธ.ค. – 8 ม.ค. เริ่มจาก 0 ไม่ต้องมีพื้นฐาน 490 บาท">
 <meta name="theme-color" content="#EDE6D9">
 <link rel="canonical" href="https://pepesx231.github.io/PATH-OF-AI-GAME-/">
@@ -33,7 +33,18 @@
     <h1><span class="w">สร้างเกมเป็น</span> <span class="w hot">ใน 2 สัปดาห์</span></h1>
     <p class="sub">ต่อยอดสู่มหาลัย TOP</p>
   </div>
-  <div id="reel" role="group" aria-label="คลิปเกมวางแผนการรบ Golden Spatula, TFT และ Limbus Company"><div class="stg">{{REEL}}</div></div>
+  <div class="mat" id="mat">
+    <canvas id="game" role="img" aria-label="เกมวางแผนการรบที่เล่นได้ หนูแฮมสเตอร์กระดาษสู้กับปีศาจสีม่วง"></canvas>
+    <p id="hint">ลองเล่นได้เลย พังหอปีศาจให้ได้!</p>
+    <div id="hud">
+      <p class="cn"><img src="img/s/coins.webp" alt="เหรียญ" width="34" height="26"><b id="coins">60</b></p>
+      <button type="button" data-buy="knight"><img src="img/s/knight.webp" alt=""><b>อัศวิน</b><i>30</i></button>
+      <button type="button" data-buy="archer"><img src="img/s/archer.webp" alt=""><b>นักธนู</b><i>40</i></button>
+      <button type="button" data-buy="heavy"><img src="img/s/heavy.webp" alt=""><b>ค้อนยักษ์</b><i>90</i></button>
+      <button type="button" id="ult"><svg viewBox="0 0 44 44" aria-hidden="true"><g stroke="#7A4E25" stroke-width="3" stroke-linecap="round"><path d="M12 4v26M23 10v28M34 3v24"/></g><path fill="#2E77B5" d="M12 38l-5-10h10zM23 44l-5-10h10zM34 35l-5-10h10z"/></svg><b>ฝนธนู</b><i>ฟรี</i><span class="cdn"></span></button>
+    </div>
+    <div id="gmsg" role="status" hidden><p id="gtitle"></p><p id="gtext"></p><div><a class="btn" href="{{LINE}}" target="_blank" rel="noopener">สมัครเรียน</a><button class="btn ink" id="again" type="button">เล่นอีกรอบ</button></div></div>
+  </div>
   <dl class="facts">
     <div><dt>เรียนที่</dt><dd>Discord</dd></div>
     <div><dt>เรียนวันที่</dt><dd>28 ธ.ค. – 8 ม.ค.</dd></div>
@@ -41,21 +52,6 @@
     <div><dt>เริ่มจาก 0</dt><dd>ไม่ต้องมีพื้นฐาน</dd></div>
     <div><dt>ทำเป็น</dt><dd>เกมบนเว็บ</dd></div>
   </dl>
-</section>
-
-<section id="play" class="paper">
-  <h2 class="rv"><span>แล้วน้องก็ทำเกมแบบนี้เองได้</span></h2>
-  <div class="mat" id="mat">
-    <canvas id="game" role="img" aria-label="เกมวางแผนการรบที่เล่นได้ หนูแฮมสเตอร์กระดาษสู้กับปีศาจสีม่วง"></canvas>
-    <p id="hint"><span class="pc">ลองเล่นเลย! ลากคลุมหนู แล้วคลิกสั่งให้ไปตี</span><span class="mb">ลองเล่นเลย! แตะเพื่อสั่งหนูไปตี</span></p>
-    <div id="hud">
-      <p class="cn"><img src="img/s/coins.webp" alt="เหรียญ" width="34" height="26"><b id="coins">60</b></p>
-      <button type="button" data-buy="knight"><img src="img/s/knight.webp" alt=""><b>อัศวิน</b><i>30</i></button>
-      <button type="button" data-buy="archer"><img src="img/s/archer.webp" alt=""><b>นักธนู</b><i>40</i></button>
-      <button type="button" data-buy="heavy"><img src="img/s/heavy.webp" alt=""><b>ค้อนยักษ์</b><i>90</i></button>
-    </div>
-    <div id="gmsg" role="status" hidden><p id="gtitle"></p><p id="gtext"></p><div><a class="btn" href="{{LINE}}" target="_blank" rel="noopener">สมัครเรียน</a><button class="btn ink" id="again" type="button">เล่นอีกรอบ</button></div></div>
-  </div>
 </section>
 
 <section id="highlight" class="dark seam">
