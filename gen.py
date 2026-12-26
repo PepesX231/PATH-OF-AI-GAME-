@@ -34,9 +34,9 @@ yt=lambda v,n,f,c='',x='':f'<button type="button" class="yb {c}" data-yt="{v}" d
 cov=''.join(yt(v,n,'hqdefault',x=f' style="--i:{i}"') for i,(v,n) in enumerate(V))
 T=[('liNLLx874g4','TFT','hq2',18,56),('ZNR_pzTNAQk','Limbus Company','hqdefault',1,50),('MmB9b5njVbA','Minecraft','hq2',1,54)]
 tri=''.join(f'<div class="tv t{k+1}" data-v="{v}" data-s="{a}" data-e="{b}"><div class="yt"></div>'+yt(v,n,f)+f'<small class="cr">{n} © {O[n]}</small></div>' for k,(v,n,f,a,b) in enumerate(T))
-H=dict(H1=('liNLLx874g4','TFT','hq2',36,56),H2=('ZNR_pzTNAQk','Limbus Company','hqdefault',1,50),H3=('LzSdDHq8Lr8','Golden Spatula','hq2',31,60),H5=('wcLayGm_pM4','Oxygen Not Included','hq1',5,43))
+H=dict(H1=('liNLLx874g4','TFT','hq2',36,56),H2=('ZNR_pzTNAQk','Limbus Company','hqdefault',1,50))
 hl={k:f'<figure><div class="tv hv{" lc" if n[0]=="L" else ""}" data-v="{v}" data-s="{a}" data-e="{b}"><div class="yt"></div>'+yt(v,n,f)+f'</div><figcaption>คลิปจากเกม {n} © {O[n]}</figcaption></figure>' for k,(v,n,f,a,b) in H.items()}
-allv={**{n:v for v,n in V},**{x[1]:x[0] for x in H.values()}}
+allv={**{n:v for v,n in V},**{x[1]:x[0] for x in H.values()},'Golden Spatula':'LzSdDHq8Lr8'}
 credits=' '.join(f'<a href="https://www.youtube.com/watch?v={allv[n]}" target="_blank" rel="noopener">{n} © {o}</a>' for n,o in O.items())
 LINE='https://page.line.me/jkm4247u?openQrModal=true'
 run=lambda l:''.join(f'<img src="img/s/{n}.webp" alt="" style="--i:{i};--h:{h}">' for i,(n,h) in enumerate(l))

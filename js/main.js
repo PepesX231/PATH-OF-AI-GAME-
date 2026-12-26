@@ -33,7 +33,7 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
 {
   const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-k]', box), GS = 'LzSdDHq8Lr8', TFT = 'liNLLx874g4', LC = 'ZNR_pzTNAQk', MC = 'MmB9b5njVbA';
   const SH = [[GS, 32], [TFT, 32], ['uHGShqcAHlQ', 49.5], [LC, 26], [MC, 32], ['wGQHQc_3ycE', 33.6], ['IhhjcB2ZjIM', 21.5], ['lMdsrZ1otlA', 13.8], [GS, 47], ['6XGeJwsUP9c', 18.6], [TFT, 42], ['ot7uXNQskhs', 46], [LC, 43], ['Bz8l935Bv0Y', 48.6], ['sc4_dXjkCl8', 38.6], [MC, 37]], LEN = 3.2;
-  const OWN = {}; $$('.yb').forEach(b => OWN[b.dataset.yt] = `${b.dataset.n} © ${b.dataset.o}`); OWN.sc4_dXjkCl8 = OWN.rTNfgIAi3pY; const cr = $('#cr');
+  const OWN = {}; $$('.yb').forEach(b => OWN[b.dataset.yt] = `${b.dataset.n} © ${b.dataset.o}`); OWN.sc4_dXjkCl8 = OWN.rTNfgIAi3pY; OWN[GS] = 'Golden Spatula © Riot Games'; const cr = $('#cr');
   const slots = [], bad = new Set(); let n = -1, cur = null, seen = true, hold = 0;
   const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); cr.textContent = el === op || n < 0 ? '' : OWN[SH[n][0]]; };
   const nx = (k, d) => { let c = 0; for (let q = 0; q < SH.length * 2; q++) { k = (k + 1) % SH.length; if (!bad.has(SH[k][0]) && ++c === d) return k; } return 0; };
