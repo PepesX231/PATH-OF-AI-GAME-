@@ -13,7 +13,7 @@ ready.then(() => document.documentElement.classList.add('go'));
   sl.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'ไฮไลต์ที่ ' + (i + 1)); b.onclick = () => { go(i); stop(); }; dots.append(b); });
   const mark = i => { cur = i; [...dots.children].forEach((b, k) => b.setAttribute('aria-current', k === i)); sl.forEach((s, k) => s.classList.toggle('on', k === i)); };
   const go = i => { i = (i + sl.length) % sl.length; tr.scrollTo({ left: sl[i].offsetLeft - sl[0].offsetLeft, behavior: RM.matches ? 'auto' : 'smooth' }); mark(i); };
-  const tick = () => { clearTimeout(tm); if (on && seen) tm = setTimeout(() => { go(cur + 1); tick(); }, 5600); dots.classList.toggle('run', on && seen); };
+  const tick = () => { clearTimeout(tm); if (on && seen) tm = setTimeout(() => { go(cur + 1); tick(); }, 7000); dots.classList.toggle('run', on && seen); };
   const stop = () => { on = false; pl.classList.add('off'); pl.setAttribute('aria-label', 'เล่นอัตโนมัติ'); tick(); };
   pl.onclick = () => { if (on) stop(); else { on = true; pl.classList.remove('off'); pl.setAttribute('aria-label', 'หยุดเล่นอัตโนมัติ'); go(cur + 1); tick(); } };
   pl.classList.toggle('off', !on); let st; tr.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { let b = 0, bd = 1e9; sl.forEach((s, k) => { const d = Math.abs(s.offsetLeft - sl[0].offsetLeft - tr.scrollLeft); if (d < bd) { bd = d; b = k; } }); if (tr.scrollLeft + tr.clientWidth > tr.scrollWidth - 8 && innerWidth > 1700) b = Math.max(b, cur); if (b !== cur) { mark(b); tick(); } }, 110); }, { passive: true });
@@ -33,8 +33,9 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
 {
   const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-k]', box), GS = 'LzSdDHq8Lr8', TFT = 'liNLLx874g4', LC = 'ZNR_pzTNAQk', MC = 'MmB9b5njVbA';
   const SH = [[GS, 32], [TFT, 32], ['uHGShqcAHlQ', 49.5], [LC, 26], [MC, 32], ['wGQHQc_3ycE', 33.6], ['IhhjcB2ZjIM', 21.5], ['lMdsrZ1otlA', 13.8], [GS, 47], ['6XGeJwsUP9c', 18.6], [TFT, 42], ['ot7uXNQskhs', 46], [LC, 43], ['Bz8l935Bv0Y', 48.6], ['sc4_dXjkCl8', 38.6], [MC, 37]], LEN = 3.2;
+  const OWN = {}; $$('.yb').forEach(b => OWN[b.dataset.yt] = `${b.dataset.n} © ${b.dataset.o}`); OWN.sc4_dXjkCl8 = OWN.rTNfgIAi3pY; const cr = $('#cr');
   const slots = [], bad = new Set(); let n = -1, cur = null, seen = true, hold = 0;
-  const top = el => [...sc, op].forEach(b => b.classList.toggle('top', b === el));
+  const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); cr.textContent = el === op || n < 0 ? '' : OWN[SH[n][0]]; };
   const nx = (k, d) => { let c = 0; for (let q = 0; q < SH.length * 2; q++) { k = (k + 1) % SH.length; if (!bad.has(SH[k][0]) && ++c === d) return k; } return 0; };
   const run = s => s.p.getPlayerState() === 1, good = s => { if (s.k === null || !run(s) || s.still < 33) return false; const t = s.p.getCurrentTime() - SH[s.k][1]; return t > -1.6 && t < LEN - .7; };
   const wake = (s, k, eta) => { s.k = k; s.still = 0; s.age = 0; const at = Math.max(0, SH[k][1] - Math.max(eta, 4.4) + 1.1); if (s.v === SH[k][0]) { s.p.seekTo(at, true); s.p.playVideo(); } else { s.v = SH[k][0]; s.p.loadVideoById({ videoId: s.v, startSeconds: at }); } };
@@ -56,9 +57,21 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
   window.__reel = () => ({ n, on: cur ? SH[n][0] : 'opener', bad: [...bad] });
 }
 
+/* highlight clips: the slide on show plays, the next one rolls early so it is already moving when it arrives */
+if (!RM.matches) {
+  const tr = $('#hltrack'), sl = $$('.hs', tr), L = $$('.hv', tr).map(b => ({ b, i: sl.indexOf(b.closest('.hs')), s: +b.dataset.s, e: +b.dataset.e, p: null, made: false, run: 0, off: 0 })); let near = false;
+  const rest = q => { q.b.classList.remove('play'); q.run = q.off = 0; if (q.p && [1, 3].includes(q.p.getPlayerState())) q.p.pauseVideo(); };
+  new IntersectionObserver(e => { near = e[e.length - 1].isIntersecting; if (!near) L.forEach(rest); }, { rootMargin: '700px 0px' }).observe(tr);
+  setInterval(() => { if (!near || document.hidden) return; const cur = sl.findIndex(s => s.classList.contains('on'));
+    L.forEach(q => { if ((q.i - cur + sl.length) % sl.length > 1) return rest(q);
+      if (!q.made) { q.made = true; clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => q.p = p).catch(() => {}); return; } if (!q.p) return;
+      const st = q.p.getPlayerState(), t = q.p.getCurrentTime(); if (st === 1) { q.off = 0; if (++q.run > 14) q.b.classList.add('play'); } else { q.run = 0; q.b.classList.remove('play'); if (++q.off % 16 === 0) q.p.loadVideoById({ videoId: q.b.dataset.v, startSeconds: q.s }); else if (st !== 3) q.p.playVideo(); }
+      if (t >= q.e) { q.b.classList.remove('play'); q.run = 0; q.p.seekTo(q.s, true); } }); }, 250);
+}
+
 /* same foundation: three clips looping side by side */
 {
-  const tv = $$('.tv'); let made = false, seen = innerWidth > 860, first = seen; const ps = [], run = [], off = [];
+  const tv = $$('.tri .tv'); let made = false, seen = innerWidth > 860, first = seen; const ps = [], run = [], off = [];
   const make = () => { if (made) return; made = true; tv.forEach((b, i) => clip($('.yt', b), b.dataset.v, +b.dataset.s, 'คลิปเกม').then(p => { ps[i] = p; if (!seen) setTimeout(() => !seen && p.pauseVideo(), 1500); }).catch(() => {}));
     setInterval(() => { if (!seen || document.hidden) return; ps.forEach((p, i) => { const t = p.getCurrentTime(), on = p.getPlayerState() === 1; run[i] = on ? (run[i] || 0) + 1 : 0; if (run[i] > 14) tv[i].classList.add('play'); else if (!on) { tv[i].classList.remove('play'); off[i] = (off[i] || 0) + 1; if (off[i] % 14 === 0) p.loadVideoById({ videoId: tv[i].dataset.v, startSeconds: +tv[i].dataset.s }); else if (p.getPlayerState() !== 3) p.playVideo(); } if (on) off[i] = 0; if (t >= +tv[i].dataset.e) { tv[i].classList.remove('play'); run[i] = 0; p.seekTo(+tv[i].dataset.s, true); } }); }, 250); };
   if (!RM.matches) { if (first) Promise.race([heroReady, new Promise(r => setTimeout(r, 9000))]).then(() => setTimeout(make, 1500)); new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (first && !v) return; first = false; seen = v; if (seen) make(); ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: innerWidth > 860 ? '1900px 0px' : '1300px 0px' }).observe($('.tri')); }
@@ -109,7 +122,7 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
 /* ---------- why RTS: official trailers, tap to watch ---------- */
 {
   const dlg = $('#dlg'), dv = $('.dv', dlg);
-  $$('.yb').forEach(b => { b.onclick = () => { const v = b.dataset.yt; $('#dlgt').textContent = b.dataset.n; $('#dlgl').href = 'https://www.youtube.com/watch?v=' + v; const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = b.dataset.n; dv.replaceChildren(f); dlg.showModal(); }; });
+  $$('.yb').forEach(b => { b.onclick = () => { const v = b.dataset.yt; $('#dlgt').textContent = `${b.dataset.n} © ${b.dataset.o}`; $('#dlgl').href = 'https://www.youtube.com/watch?v=' + v; const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = b.dataset.n; dv.replaceChildren(f); dlg.showModal(); }; });
   dlg.addEventListener('close', () => dv.replaceChildren()); $('#dlgx').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   const c = $('.cov'); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { c.classList.add('in'); setTimeout(() => c.classList.add('set'), 1300); o.disconnect(); } }, { threshold: .25 }).observe(c);
 }
