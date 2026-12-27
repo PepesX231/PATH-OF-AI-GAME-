@@ -25,6 +25,7 @@ ready.then(() => document.documentElement.classList.add('go'));
 const YTR = new Promise((ok, no) => { window.onYouTubeIframeAPIReady = () => ok(YT); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); setTimeout(no, 12000); });
 const clip = (el, id, start, title) => YTR.then(Y => new Promise(ok => { const p = new Y.Player(el, { width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com', videoId: id, playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, start, origin: location.origin },
   events: { onReady() { p.mute(); p.getIframe().title = title; p.getIframe().tabIndex = -1; p.playVideo(); ok(p); }, onApiChange() { try { p.setOption('captions', 'track', {}); p.unloadModule('captions'); } catch (e) {} } } }); }));
+const PHONE = innerWidth <= 860; let hlOn = () => {}; const hlReady = new Promise(ok => hlOn = ok);
 $$('.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.complete && !im.naturalWidth) im.remove(); });
 
 /* hero: a cut list across famous games. A few players take turns: while one is on screen the others load the next shots
@@ -52,22 +53,26 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
     if (cur && ++hold > 30) { const s = cur; cur = null; drop(s); hold = 0; op.play().catch(() => {}); top(op); }
   };
   if (RM.matches) op.pause(); else {
-    op.play().catch(() => {}); sc.slice(0, innerWidth > 860 ? 4 : 3).forEach((b, i) => clip($('.yt', b), SH[i][0], Math.floor(SH[i][1] - 4), 'คลิปเกมจากช่องทางการ').then(p => { const s = { p, el: b, k: null, v: SH[i][0], still: 0, age: 0 }; p.addEventListener('onError', () => { bad.add(s.v); s.k = null; s.v = ''; }); slots.push(s); }).catch(() => {})); setInterval(tick, 100);
+    op.play().catch(() => {}); const start = () => sc.slice(0, PHONE ? 3 : 4).forEach((b, i) => clip($('.yt', b), SH[i][0], Math.floor(SH[i][1] - 4), 'คลิปเกมจากช่องทางการ').then(p => { const s = { p, el: b, k: null, v: SH[i][0], still: 0, age: 0 }; p.addEventListener('onError', () => { bad.add(s.v); s.k = null; s.v = ''; }); slots.push(s); }).catch(() => {}));
+    // phones: the highlight clips get the connection first, the student's game is already playing up here
+    if (PHONE) Promise.race([hlReady, new Promise(ok => setTimeout(ok, 9000))]).then(() => { const w = setInterval(() => { if (seen && !document.hidden) { clearInterval(w); start(); } }, 300); }); else start();
+    setInterval(tick, 100);
     new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) { if (!cur || !run(cur)) { if (cur) cur.k = null; cur = null; top(op); op.play().catch(() => {}); } } else { op.pause(); slots.forEach(s => { s.k = null; s.p.pauseVideo(); }); cur = null; top(op); } }, { threshold: .05 }).observe(box);
   }
   window.__reel = () => ({ n, on: cur ? SH[n][0] : 'opener', bad: [...bad] });
 }
 
-/* highlight clips: all of them start as soon as the hero is running and keep rolling until you are well past, so nobody waits for one to load.
-   Two copies would be wasteful; instead the loop point just jumps back without showing the cover again */
+/* highlight clips: loaded first of all, in slide order, and shown the moment they move.
+   Phones roll only the slide on screen and the next one; the others wait, already buffered */
 if (!RM.matches) {
-  const tr = $('#hltrack'), L = $$('.hv', tr).map(b => ({ b, s: +b.dataset.s, e: +b.dataset.e, p: null, run: 0, off: 0 })); let past = false, go = false;
-  const load = () => { if (go) return; go = true; L.forEach((q, i) => setTimeout(() => clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => { q.p = p; p.addEventListener('onError', () => { q.p = null; q.b.classList.remove('play'); }); }).catch(() => {}), i * 350)); };
-  Promise.race([heroReady, new Promise(ok => setTimeout(ok, 5000))]).then(load);
-  new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: '900px 0px' }).observe(tr);
-  setInterval(() => { if (document.hidden) return; past = tr.getBoundingClientRect().bottom < -900;
-    for (const q of L) { if (!q.p) continue; const st = q.p.getPlayerState(); if (past) { if (st === 1) q.p.pauseVideo(); continue; }
-      if (st === 1) { q.off = 0; if (++q.run > 14) q.b.classList.add('play'); if (q.p.getCurrentTime() >= q.e) q.p.seekTo(q.s, true); }
+  const tr = $('#hltrack'), hs = $$('.hs', tr), L = $$('.hv', tr).map(b => ({ b, i: hs.indexOf(b.closest('.hs')), s: +b.dataset.s, e: +b.dataset.e, p: null, run: 0, off: 0, primed: false })); let go = false;
+  const load = () => { if (go) return; go = true; L.forEach((q, i) => setTimeout(() => clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => { q.p = p; p.addEventListener('onError', () => { q.p = null; q.primed = true; q.b.classList.remove('play'); }); }).catch(() => {}), PHONE ? i * 900 : 1200 + i * 350)); $$('video[data-src]', tr).forEach(v => setTimeout(() => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } }, 6000)); };
+  load();
+  setInterval(() => { if (document.hidden) return; const past = tr.getBoundingClientRect().bottom < -900, cur = hs.findIndex(h => h.classList.contains('on'));
+    if (L[0].primed && L[1].primed) hlOn();
+    for (const q of L) { if (!q.p) continue; const st = q.p.getPlayerState(), near = !PHONE || q.i === cur || q.i === (cur + 1) % hs.length;
+      if (past || !near && q.primed) { q.run = 0; q.b.classList.remove('play'); if (st === 1 || st === 3) q.p.pauseVideo(); continue; }
+      if (st === 1) { q.off = 0; if (++q.run > 2) { q.primed = true; q.b.classList.add('play'); } if (q.p.getCurrentTime() >= q.e) q.p.seekTo(q.s, true); }
       else if (st === 3) q.off = 0; else { q.run = 0; q.b.classList.remove('play'); if (++q.off % 16 === 0) q.p.loadVideoById({ videoId: q.b.dataset.v, startSeconds: q.s }); else q.p.playVideo(); } } }, 250);
 }
 

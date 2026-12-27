@@ -133,3 +133,6 @@ footer{padding:26px var(--pad) 34px;color:#BDB5A7;font-size:15px;text-align:cent
 
 .wy h3 small{display:block;margin-top:.5em;font:500 clamp(15px,1.15vw,18px)/1.45 var(--body);letter-spacing:0;color:#cfc6b4;white-space:normal}#wall h2+.over{margin-top:6px}
 .sp p{white-space:normal;text-wrap:balance}
+
+/* the still picture drifts while its clip loads, so the card is never frozen */
+@keyframes drift{to{transform:scale(1.14) translate(-2%,1.5%)}}.hv .yb img{animation:drift 6s ease-in-out infinite alternate}.hv.play .yb img{animation-play-state:paused}
