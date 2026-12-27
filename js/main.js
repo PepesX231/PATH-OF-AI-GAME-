@@ -25,51 +25,19 @@ ready.then(() => document.documentElement.classList.add('go'));
 const YTR = new Promise((ok, no) => { window.onYouTubeIframeAPIReady = () => ok(YT); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); setTimeout(no, 12000); });
 const clip = (el, id, start, title) => YTR.then(Y => new Promise(ok => { const p = new Y.Player(el, { width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com', videoId: id, playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, start, origin: location.origin },
   events: { onReady() { p.mute(); p.getIframe().title = title; p.getIframe().tabIndex = -1; p.playVideo(); ok(p); }, onApiChange() { try { p.setOption('captions', 'track', {}); p.unloadModule('captions'); } catch (e) {} } } }); }));
-const PHONE = innerWidth <= 860; let hlOn = () => {}; const hlReady = new Promise(ok => hlOn = ok);
+const PHONE = innerWidth <= 860;
 $$('.yb img').forEach(im => { im.onerror = () => im.remove(); if (im.complete && !im.naturalWidth) im.remove(); });
 
-/* hero: a cut list across famous games. A few players take turns: while one is on screen the others load the next shots
-   behind it and roll early, so YouTube's own bars are gone by the time we cut */
-let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
-{
-  const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-k]', box), GS = 'LzSdDHq8Lr8', TFT = 'liNLLx874g4', LC = 'ZNR_pzTNAQk', MC = 'MmB9b5njVbA';
-  const SH = [[GS, 32], [TFT, 32], ['uHGShqcAHlQ', 49.5], [LC, 26], [MC, 32], ['wGQHQc_3ycE', 33.6], ['IhhjcB2ZjIM', 21.5], ['lMdsrZ1otlA', 13.8], [GS, 47], ['6XGeJwsUP9c', 18.6], [TFT, 42], ['ot7uXNQskhs', 46], [LC, 43], ['Bz8l935Bv0Y', 48.6], ['sc4_dXjkCl8', 38.6], [MC, 37]], LEN = 3.2;
-  const OWN = {}; $$('.yb').forEach(b => OWN[b.dataset.yt] = `${b.dataset.n} © ${b.dataset.o}`); OWN.sc4_dXjkCl8 = OWN.rTNfgIAi3pY; OWN[GS] = 'Golden Spatula © Riot Games'; const cr = $('#cr'), MINE = cr.textContent;
-  const T0 = performance.now(), slots = [], bad = new Set(); let n = -1, cur = null, seen = true, hold = 0;
-  const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); cr.textContent = el === op || n < 0 ? MINE : OWN[SH[n][0]]; };
-  const nx = (k, d) => { let c = 0; for (let q = 0; q < SH.length * 2; q++) { k = (k + 1) % SH.length; if (!bad.has(SH[k][0]) && ++c === d) return k; } return 0; };
-  const run = s => s.p.getPlayerState() === 1, good = s => { if (s.k === null || !run(s) || s.still < 33) return false; const t = s.p.getCurrentTime() - SH[s.k][1]; return t > -1.6 && t < LEN - .7; };
-  const wake = (s, k, eta) => { s.k = k; s.still = 0; s.age = 0; const at = Math.max(0, SH[k][1] - Math.max(eta, 4.4) + 1.1); if (s.v === SH[k][0]) { s.p.seekTo(at, true); s.p.playVideo(); } else { s.v = SH[k][0]; s.p.loadVideoById({ videoId: s.v, startSeconds: at }); } };
-  const drop = s => { s.k = null; s.p.pauseVideo(); };
-  const cut = s => { const old = cur; cur = s; n = s.k; hold = 0; top(s.el); op.pause(); if (old && old !== s) drop(old); slots.forEach(q => { if (q !== s && q.k !== null && ![1, 2, 3].some(d => nx(n, d) === q.k)) drop(q); }); heroOn(); };
-  const tick = () => {
-    if (!seen || document.hidden || !slots.length) return;
-    for (const s of slots) { s.still = run(s) ? s.still + 1 : 0; if (s !== cur && s.k !== null) { s.age++; if (s.age > 130 || run(s) && s.p.getCurrentTime() > SH[s.k][1] + LEN) s.k = null; } }
-    const left = cur ? (run(cur) ? SH[n][1] + LEN - cur.p.getCurrentTime() : 0) : 0; let eta = Math.max(0, left);
-    for (let d = 1; d < slots.length + (cur ? 0 : 1); d++) { const k = nx(n, d); if (!slots.some(s => s.k === k)) { const f = slots.find(s => s !== cur && s.k === null); if (f) wake(f, k, cur ? eta : 4.4); } eta += LEN; }
-    if (left > 0) return;
-    if (n < 0 && performance.now() - T0 < 7600) return; // the first picture is a student's game: let it play through once
-    for (let d = 1; d <= 3; d++) { const s = slots.find(q => q !== cur && q.k === nx(n, d)); if (s && good(s)) return cut(s); }
-    if (cur && ++hold > 30) { const s = cur; cur = null; drop(s); hold = 0; op.play().catch(() => {}); top(op); }
-  };
-  if (RM.matches) op.pause(); else {
-    op.play().catch(() => {}); const start = () => sc.slice(0, PHONE ? 3 : 4).forEach((b, i) => clip($('.yt', b), SH[i][0], Math.floor(SH[i][1] - 4), 'คลิปเกมจากช่องทางการ').then(p => { const s = { p, el: b, k: null, v: SH[i][0], still: 0, age: 0 }; p.addEventListener('onError', () => { bad.add(s.v); s.k = null; s.v = ''; }); slots.push(s); }).catch(() => {}));
-    // phones: the highlight clips get the connection first, the student's game is already playing up here
-    if (PHONE) Promise.race([hlReady, new Promise(ok => setTimeout(ok, 9000))]).then(() => { const w = setInterval(() => { if (seen && !document.hidden) { clearInterval(w); start(); } }, 300); }); else start();
-    setInterval(tick, 100);
-    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) { if (!cur || !run(cur)) { if (cur) cur.k = null; cur = null; top(op); op.play().catch(() => {}); } } else { op.pause(); slots.forEach(s => { s.k = null; s.p.pauseVideo(); }); cur = null; top(op); } }, { threshold: .05 }).observe(box);
-  }
-  window.__reel = () => ({ n, on: cur ? SH[n][0] : 'opener', bad: [...bad] });
-}
+/* hero: one student's game, looping while it is on screen */
+{ const op = $('#opener'); if (RM.matches) { op.autoplay = false; op.pause(); } else new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) op.play().catch(() => {}); else op.pause(); }, { threshold: .05 }).observe(op); }
 
 /* highlight clips: loaded first of all, in slide order, and shown the moment they move.
    Phones roll only the slide on screen and the next one; the others wait, already buffered */
 if (!RM.matches) {
   const tr = $('#hltrack'), hs = $$('.hs', tr), L = $$('.hv', tr).map(b => ({ b, i: hs.indexOf(b.closest('.hs')), s: +b.dataset.s, e: +b.dataset.e, p: null, run: 0, off: 0, primed: false })); let go = false;
-  const load = () => { if (go) return; go = true; L.forEach((q, i) => setTimeout(() => clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => { q.p = p; p.addEventListener('onError', () => { q.p = null; q.primed = true; q.b.classList.remove('play'); }); }).catch(() => {}), PHONE ? i * 900 : 1200 + i * 350)); $$('video[data-src]', tr).forEach(v => setTimeout(() => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } }, 6000)); };
+  const load = () => { if (go) return; go = true; L.forEach((q, i) => setTimeout(() => clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => { q.p = p; p.addEventListener('onError', () => { q.p = null; q.primed = true; q.b.classList.remove('play'); }); }).catch(() => {}), PHONE ? i * 900 : i * 350)); $$('video[data-src]', tr).forEach(v => setTimeout(() => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } }, 6000)); };
   load();
   setInterval(() => { if (document.hidden) return; const past = tr.getBoundingClientRect().bottom < -900, cur = hs.findIndex(h => h.classList.contains('on'));
-    if (L[0].primed && L[1].primed) hlOn();
     for (const q of L) { if (!q.p) continue; const st = q.p.getPlayerState(), near = !PHONE || q.i === cur || q.i === (cur + 1) % hs.length;
       if (past || !near && q.primed) { q.run = 0; q.b.classList.remove('play'); if (st === 1 || st === 3) q.p.pauseVideo(); continue; }
       if (st === 1) { q.off = 0; if (++q.run > 2) { q.primed = true; q.b.classList.add('play'); } if (q.p.getCurrentTime() >= q.e) q.p.seekTo(q.s, true); }
@@ -81,7 +49,7 @@ if (!RM.matches) {
   const tv = $$('.tri .tv'); let made = false, seen = innerWidth > 860, first = seen; const ps = [], run = [], off = [];
   const make = () => { if (made) return; made = true; tv.forEach((b, i) => clip($('.yt', b), b.dataset.v, +b.dataset.s, 'คลิปเกม').then(p => { ps[i] = p; if (!seen) setTimeout(() => !seen && p.pauseVideo(), 1500); }).catch(() => {}));
     setInterval(() => { if (!seen || document.hidden) return; ps.forEach((p, i) => { const t = p.getCurrentTime(), on = p.getPlayerState() === 1; run[i] = on ? (run[i] || 0) + 1 : 0; if (run[i] > 14) tv[i].classList.add('play'); else if (!on) { tv[i].classList.remove('play'); off[i] = (off[i] || 0) + 1; if (off[i] % 14 === 0) p.loadVideoById({ videoId: tv[i].dataset.v, startSeconds: +tv[i].dataset.s }); else if (p.getPlayerState() !== 3) p.playVideo(); } if (on) off[i] = 0; if (t >= +tv[i].dataset.e) { tv[i].classList.remove('play'); run[i] = 0; p.seekTo(+tv[i].dataset.s, true); } }); }, 250); };
-  if (!RM.matches) { if (first) Promise.race([heroReady, new Promise(r => setTimeout(r, 9000))]).then(() => setTimeout(make, 1500)); new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (first && !v) return; first = false; seen = v; if (seen) make(); ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: innerWidth > 860 ? '1900px 0px' : '1300px 0px' }).observe($('.tri')); }
+  if (!RM.matches) { if (first) setTimeout(make, 4000); new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (first && !v) return; first = false; seen = v; if (seen) make(); ps.forEach(p => seen ? p.playVideo() : p.pauseVideo()); }, { rootMargin: innerWidth > 860 ? '1900px 0px' : '1300px 0px' }).observe($('.tri')); }
 }
 
 /* ---------- checkpoints: a map with the same battle drawn at six stages ---------- */
