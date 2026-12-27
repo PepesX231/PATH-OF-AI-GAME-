@@ -33,9 +33,9 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
 {
   const box = $('.stg'), op = $('#opener'), sc = $$('.sc[data-k]', box), GS = 'LzSdDHq8Lr8', TFT = 'liNLLx874g4', LC = 'ZNR_pzTNAQk', MC = 'MmB9b5njVbA';
   const SH = [[GS, 32], [TFT, 32], ['uHGShqcAHlQ', 49.5], [LC, 26], [MC, 32], ['wGQHQc_3ycE', 33.6], ['IhhjcB2ZjIM', 21.5], ['lMdsrZ1otlA', 13.8], [GS, 47], ['6XGeJwsUP9c', 18.6], [TFT, 42], ['ot7uXNQskhs', 46], [LC, 43], ['Bz8l935Bv0Y', 48.6], ['sc4_dXjkCl8', 38.6], [MC, 37]], LEN = 3.2;
-  const OWN = {}; $$('.yb').forEach(b => OWN[b.dataset.yt] = `${b.dataset.n} © ${b.dataset.o}`); OWN.sc4_dXjkCl8 = OWN.rTNfgIAi3pY; OWN[GS] = 'Golden Spatula © Riot Games'; const cr = $('#cr');
-  const slots = [], bad = new Set(); let n = -1, cur = null, seen = true, hold = 0;
-  const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); cr.textContent = el === op || n < 0 ? '' : OWN[SH[n][0]]; };
+  const OWN = {}; $$('.yb').forEach(b => OWN[b.dataset.yt] = `${b.dataset.n} © ${b.dataset.o}`); OWN.sc4_dXjkCl8 = OWN.rTNfgIAi3pY; OWN[GS] = 'Golden Spatula © Riot Games'; const cr = $('#cr'), MINE = cr.textContent;
+  const T0 = performance.now(), slots = [], bad = new Set(); let n = -1, cur = null, seen = true, hold = 0;
+  const top = el => { [...sc, op].forEach(b => b.classList.toggle('top', b === el)); cr.textContent = el === op || n < 0 ? MINE : OWN[SH[n][0]]; };
   const nx = (k, d) => { let c = 0; for (let q = 0; q < SH.length * 2; q++) { k = (k + 1) % SH.length; if (!bad.has(SH[k][0]) && ++c === d) return k; } return 0; };
   const run = s => s.p.getPlayerState() === 1, good = s => { if (s.k === null || !run(s) || s.still < 33) return false; const t = s.p.getCurrentTime() - SH[s.k][1]; return t > -1.6 && t < LEN - .7; };
   const wake = (s, k, eta) => { s.k = k; s.still = 0; s.age = 0; const at = Math.max(0, SH[k][1] - Math.max(eta, 4.4) + 1.1); if (s.v === SH[k][0]) { s.p.seekTo(at, true); s.p.playVideo(); } else { s.v = SH[k][0]; s.p.loadVideoById({ videoId: s.v, startSeconds: at }); } };
@@ -47,6 +47,7 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
     const left = cur ? (run(cur) ? SH[n][1] + LEN - cur.p.getCurrentTime() : 0) : 0; let eta = Math.max(0, left);
     for (let d = 1; d < slots.length + (cur ? 0 : 1); d++) { const k = nx(n, d); if (!slots.some(s => s.k === k)) { const f = slots.find(s => s !== cur && s.k === null); if (f) wake(f, k, cur ? eta : 4.4); } eta += LEN; }
     if (left > 0) return;
+    if (n < 0 && performance.now() - T0 < 7600) return; // the first picture is a student's game: let it play through once
     for (let d = 1; d <= 3; d++) { const s = slots.find(q => q !== cur && q.k === nx(n, d)); if (s && good(s)) return cut(s); }
     if (cur && ++hold > 30) { const s = cur; cur = null; drop(s); hold = 0; op.play().catch(() => {}); top(op); }
   };
@@ -57,16 +58,17 @@ let heroOn = () => {}; const heroReady = new Promise(ok => heroOn = ok);
   window.__reel = () => ({ n, on: cur ? SH[n][0] : 'opener', bad: [...bad] });
 }
 
-/* highlight clips: the slide on show plays, the next one rolls early so it is already moving when it arrives */
+/* highlight clips: all of them start as soon as the hero is running and keep rolling until you are well past, so nobody waits for one to load.
+   Two copies would be wasteful; instead the loop point just jumps back without showing the cover again */
 if (!RM.matches) {
-  const tr = $('#hltrack'), sl = $$('.hs', tr), L = $$('.hv', tr).map(b => ({ b, i: sl.indexOf(b.closest('.hs')), s: +b.dataset.s, e: +b.dataset.e, p: null, made: false, run: 0, off: 0 })); let near = false;
-  const rest = q => { q.b.classList.remove('play'); q.run = q.off = 0; if (q.p && [1, 3].includes(q.p.getPlayerState())) q.p.pauseVideo(); };
-  new IntersectionObserver(e => { near = e[e.length - 1].isIntersecting; if (!near) L.forEach(rest); }, { rootMargin: '700px 0px' }).observe(tr);
-  setInterval(() => { if (!near || document.hidden) return; const cur = sl.findIndex(s => s.classList.contains('on'));
-    L.forEach(q => { if ((q.i - cur + sl.length) % sl.length > 1) return rest(q);
-      if (!q.made) { q.made = true; clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => q.p = p).catch(() => {}); return; } if (!q.p) return;
-      const st = q.p.getPlayerState(), t = q.p.getCurrentTime(); if (st === 1) { q.off = 0; if (++q.run > 14) q.b.classList.add('play'); } else { q.run = 0; q.b.classList.remove('play'); if (++q.off % 16 === 0) q.p.loadVideoById({ videoId: q.b.dataset.v, startSeconds: q.s }); else if (st !== 3) q.p.playVideo(); }
-      if (t >= q.e) { q.b.classList.remove('play'); q.run = 0; q.p.seekTo(q.s, true); } }); }, 250);
+  const tr = $('#hltrack'), L = $$('.hv', tr).map(b => ({ b, s: +b.dataset.s, e: +b.dataset.e, p: null, run: 0, off: 0 })); let past = false, go = false;
+  const load = () => { if (go) return; go = true; L.forEach((q, i) => setTimeout(() => clip($('.yt', q.b), q.b.dataset.v, q.s, 'คลิปเกม').then(p => { q.p = p; p.addEventListener('onError', () => { q.p = null; q.b.classList.remove('play'); }); }).catch(() => {}), i * 350)); };
+  Promise.race([heroReady, new Promise(ok => setTimeout(ok, 5000))]).then(load);
+  new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: '900px 0px' }).observe(tr);
+  setInterval(() => { if (document.hidden) return; past = tr.getBoundingClientRect().bottom < -900;
+    for (const q of L) { if (!q.p) continue; const st = q.p.getPlayerState(); if (past) { if (st === 1) q.p.pauseVideo(); continue; }
+      if (st === 1) { q.off = 0; if (++q.run > 14) q.b.classList.add('play'); if (q.p.getCurrentTime() >= q.e) q.p.seekTo(q.s, true); }
+      else if (st === 3) q.off = 0; else { q.run = 0; q.b.classList.remove('play'); if (++q.off % 16 === 0) q.p.loadVideoById({ videoId: q.b.dataset.v, startSeconds: q.s }); else q.p.playVideo(); } } }, 250);
 }
 
 /* same foundation: three clips looping side by side */

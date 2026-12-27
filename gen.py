@@ -15,8 +15,8 @@ W=[('btb','Beyond The Board','แอ็กชันวางแผน ธีม�
 def tile(w):
   k,t,g,b,u=w
   return f'<li><a class="tl" href="{u}" target="_blank" rel="noopener"><span class="fr"><video data-src="img/v/{k}.mp4" poster="img/v/{k}.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><span class="ge">{g}</span><b>{t}</b><small>{b}</small></a></li>'
-C=[('3 วัน','ไอเดีย','วาดเกมของตัวเอง'),('2 วัน','ลองระบบ','ตัวละครสู้กันเองได้'),('2 วัน','สร้างฉาก','ทำด่านจริง'),
-('3 วัน','เก็บรายละเอียด','ใส่เอฟเฟกต์และปุ่ม'),('2 วัน','ให้เพื่อนลองเล่น','ดูว่าติดตรงไหน แล้วแก้'),('วันสุดท้าย','ส่งเกม','นำเสนอเกมของตัวเอง')]
+C=[('3 วัน','ออกแบบ','สร้างเกมที่แตกต่าง'),('2 วัน','ระบบ','สร้าง Mechanic ไม่ Slop'),('2 วัน','ฉาก','สร้างฉากสวย ๆ เล่นแล้วสนุก'),
+('3 วัน','เอฟเฟกต์','สร้างกราฟฟิคเท่ ๆ เพื่อนอ้าปากค้าง'),('2 วัน','ให้เพื่อนเล่น','ให้พ่อแม่พี่น้องเพื่อนข้างบ้านมาเล่นกัน'),('วันสุดท้าย','อัปโหลด','อัปโหลดผลงานให้คนอื่นมาว้าวด้วยกัน')]
 cards=''.join(f'<li class="sp{" on" if i==0 else ""}"><span class="ph"><canvas data-m="{i}" role="img" aria-label="เกมในขั้น{t}"></canvas>{"<em>เล่นได้แล้ว!</em>" if i==5 else ""}</span><b class="no">{i+1}</b><h3>{t}</h3><p>{x}</p><small>{d if i==5 else "ใช้เวลา "+d}</small></li>' for i,(d,t,x) in enumerate(C))
 # official YouTube uploads only: (id, name). Nothing is copied into this repo, images and clips stream from YouTube
 Y='https://i.ytimg.com/vi/'
